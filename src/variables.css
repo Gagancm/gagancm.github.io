@@ -1,0 +1,48 @@
+/**
+ * Design tokens / CSS variables
+ * Import this first (e.g. in index.css) so vars are available globally.
+ */
+
+:root {
+  /* ----- Colors ----- */
+  --color-bg: #F40C3F;
+  --color-bg-dark: #c00932;
+  --color-bg-mid: #F40C3F;
+  --color-accent: rgba(59, 130, 246, 0.5);
+  --color-accent-glow: rgba(59, 130, 246, 0.15);
+
+  --color-text: #000;
+  --color-text-muted: rgba(0, 0, 0, 0.6);
+  --color-text-inverse: #fff;
+  --color-white: #fff;
+
+  --color-caption-banner: #E6AF00;
+  --color-caption-banner-stripe: #000;
+
+  /* ----- Typography ----- */
+  --font-sans: 'Barlow', 'Inter', system-ui, sans-serif;
+  --font-display: 'Bakbak One', sans-serif;
+  --font-condensed: 'Barlow Condensed', 'Bakbak One', sans-serif;
+  --font-script: 'Covered By Your Grace', cursive;
+
+  /* ----- Border ----- */
+  --border-hard: 2px solid #000;
+  --border-hard-thick: 3px solid #000;
+
+  /* ----- Spacing ----- */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+
+  /* ----- Z-index scale ----- */
+  --z-bg: 0;
+  --z-ellipse: 1;
+  --z-character: 2;
+  --z-content: 3;
+  --z-caption-text: 4;
+
+  /* ----- Shadows ----- */
+  --shadow-banner: 0 -2px 12px rgba(0, 0, 0, 0.15);
+}

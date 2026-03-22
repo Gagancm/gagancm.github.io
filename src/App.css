@@ -1,0 +1,296 @@
+/* ----- App (one-page portfolio layout) ----- */
+.app {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Inner content area respects 14.667px frame on left/right */
+.page-inner {
+  padding-left: 14.667px;
+  padding-right: 14.667px;
+  box-sizing: border-box;
+}
+
+/* ── Fixed frame border: top, left, right only (like wodniack.dev) ── */
+.app::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 15px solid #000;
+  border-left: 15px solid #000;
+  border-right: 15px solid #000;
+  pointer-events: none;
+  z-index: 99999;
+}
+
+.snap-section {
+  width: 100%;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* About section — taller to fit both cards + expanded states */
+.snap-section--about {
+  height: 290vh;
+  overflow: clip;
+  margin-bottom: 200px;
+}
+
+/* Spacer between hero and about — gives scroll reveal room */
+.scroll-spacer {
+  height: 40vh;
+}
+
+.snap-section--experience {
+  height: auto;
+  min-height: 100vh;
+  background: var(--color-bg, #F40C3F);
+  position: relative;
+  z-index: 2;
+}
+
+
+
+.section-divider {
+  width: 100%;
+  height: 15px;
+  background: #000;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+/* Section wipe — black covers screen bottom→top, then recedes upward */
+.section-wipe {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  background: #000;
+  z-index: 9999;
+  pointer-events: none;
+  /* idle: hidden below screen */
+  transform: translateY(100%);
+  transition: none;
+}
+
+/* Phase in: sweep up from bottom */
+.section-wipe--in {
+  transform: translateY(0%);
+  transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Phase hold: fully covering screen, no transition */
+.section-wipe--hold {
+  transform: translateY(0%);
+  transition: none;
+}
+
+/* Phase out: recede UPWARD revealing experience from top */
+.section-wipe--out {
+  transform: translateY(-100%);
+  transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Phase idle: off screen below */
+.section-wipe--idle {
+  transform: translateY(100%);
+  transition: none;
+}
+.snap-section--tall {
+  height: calc(100vh * 5);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1440x900 (MacBook Pro) ── */
+@media (min-width: 1400px) and (max-width: 1500px) and (min-height: 850px) and (max-height: 950px) {
+  .snap-section--about {
+    height: 270vh;
+    margin-bottom: 180px;
+  }
+  
+  .scroll-spacer {
+    height: 35vh;
+  }
+}
+
+/* ── 1366x768 (Common laptop) ── */
+@media (min-width: 1300px) and (max-width: 1400px) and (max-height: 800px) {
+  .snap-section--about {
+    height: 320vh;
+    margin-bottom: 160px;
+  }
+  
+  .scroll-spacer {
+    height: 32vh;
+  }
+}
+
+/* ── 1024px - 1439px (small laptops) ── */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .snap-section--about {
+    height: 280vh;
+    margin-bottom: 170px;
+  }
+  
+  .scroll-spacer {
+    height: 35vh;
+  }
+}
+
+/* ── Below 1024px (tablets & phones) ── */
+@media (max-width: 1023px) {
+  .app::before {
+    border-top: 10px solid #000;
+    border-left: 10px solid #000;
+    border-right: 10px solid #000;
+  }
+  
+  .page-inner {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .snap-section {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .snap-section--about {
+    height: auto;
+    min-height: 100vh;
+    margin-bottom: 100px;
+  }
+
+  .scroll-spacer {
+    height: 25vh;
+  }
+  
+  .section-divider {
+    height: 10px;
+  }
+}
+
+/* ── 768x1024 (iPad Portrait) ── */
+@media (min-width: 750px) and (max-width: 800px) and (min-height: 1000px) and (max-height: 1100px) {
+  .snap-section--about {
+    margin-bottom: 120px;
+  }
+  
+  .scroll-spacer {
+    height: 20vh;
+  }
+}
+
+/* ── 768px and below ── */
+@media (max-width: 768px) {
+  .snap-section--about {
+    margin-bottom: 80px;
+  }
+
+  .scroll-spacer {
+    height: 20vh;
+  }
+}
+
+/* ── 480px and below (phones) ── */
+@media (max-width: 480px) {
+  .app::before {
+    border-top: 8px solid #000;
+    border-left: 8px solid #000;
+    border-right: 8px solid #000;
+  }
+  
+  .page-inner {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  
+  .snap-section--about {
+    margin-bottom: 60px;
+  }
+  
+  .scroll-spacer {
+    height: 15vh;
+  }
+  
+  .section-divider {
+    height: 8px;
+  }
+}
+
+/* ── 390x844 (iPhone 12/13/14 Pro) ── */
+@media (max-width: 414px) and (min-height: 800px) {
+  .snap-section--about {
+    margin-bottom: 50px;
+  }
+  
+  .scroll-spacer {
+    height: 12vh;
+  }
+}
+
+/* ----- Dark Theme: Glass fill uses lighter crimson ----- */
+
+.dark-theme .hero__logo-port {
+  color: #000;
+}
+
+.dark-theme .about__name-glass {
+  background: radial-gradient(
+    ellipse at var(--about-light-x, 50%) var(--about-light-y, 0%),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.85) 30%,
+    rgba(0, 0, 0, 0.7) 80%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.08);
+}
+
+.dark-theme .about__role-glass {
+  background: radial-gradient(
+    ellipse at var(--about-light-x, 50%) var(--about-light-y, 0%),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.85) 35%,
+    rgba(0, 0, 0, 0.7) 80%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.08);
+}
+
+.dark-theme .about2__lang-title {
+  background: radial-gradient(
+    ellipse at var(--about2-light-x, 50%) var(--about2-light-y, 0%),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.85) 30%,
+    rgba(0, 0, 0, 0.7) 80%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark-theme .experience__title {
+  background: radial-gradient(
+    ellipse at var(--exp-light-x, 50%) var(--exp-light-y, 0%),
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.85) 30%,
+    rgba(0, 0, 0, 0.7) 80%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.08);
+}

@@ -1,0 +1,33 @@
+/* ── Custom cursor ── */
+
+.cursor-dot,
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform;
+  transition: opacity 0.3s ease;
+}
+
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #000;
+}
+
+.cursor-glow {
+  display: none;
+}
+
+/* Disable custom cursor visuals on touch / coarse pointer devices */
+@media (hover: none) and (pointer: coarse) {
+  .cursor-dot,
+  .cursor-glow {
+    display: none;
+  }
+}

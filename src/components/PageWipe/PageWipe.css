@@ -1,0 +1,9 @@
+.page-wipe {
+  position: fixed;
+  inset: 0;
+  background: #111111;
+  z-index: 9999;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+}
