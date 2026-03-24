@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { runHeroIntro, skipHeroIntro } from '../../lib/heroIntro'
 import './Hero.css'
 
-export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeClick }) {
+export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeClick, marqueeRef }) {
   const charWrapRef    = useRef(null)
-  const marqueeRef     = useRef(null)
   const heroBarRef     = useRef(null)
   const heroCharContentRef = useRef(null)
   const bgRef          = useRef(null)
@@ -95,19 +94,10 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
         skipHeroIntro(fastRefs)
       }
 
-      // Marquee scroll-driven repositioning
+      // Marquee: reveal after intro (styling handled by CSS sticky)
       if (marqueeRef.current && introCompleteRef.current) {
-        const m = marqueeRef.current
-        m.style.opacity = '1'
-        m.style.pointerEvents = ''
-        m.style.transform = ''
-        const topPos = Math.max(14.667, vh - 68 - scrollY)
-        m.style.position = 'fixed'
-        m.style.bottom = 'auto'
-        m.style.left = '14.667px'
-        m.style.right = '14.667px'
-        m.style.zIndex = '100'
-        m.style.top = topPos <= 14.667 ? '14.667px' : `${topPos}px`
+        marqueeRef.current.style.opacity = '1'
+        marqueeRef.current.style.pointerEvents = ''
       }
 
       if (charWrapRef.current) charWrapRef.current.style.opacity = 1
@@ -172,14 +162,6 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
           </div>
         </div>
 
-        <div ref={marqueeRef} className="hero__marquee-strip" onClick={() => {
-          const track = document.querySelector('.hero__marquee-track')
-          if (track) track.style.animationPlayState = track.style.animationPlayState === 'paused' ? 'running' : 'paused'
-        }}>
-          <div className="hero__marquee-track">
-            <span>UI / UX Designer&nbsp;&nbsp;✦&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;✦&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;✦&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;✦&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;✦&nbsp;&nbsp;UI / UX Designer&nbsp;&nbsp;✦&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;✦&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;✦&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;✦&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;✦&nbsp;&nbsp;</span>
-          </div>
-        </div>
 
         <div className="hero__hire-card" ref={hireRef} onClick={onHireMeClick} style={{ clipPath: 'inset(0 0 100% 0)' }}>
           <div className="hero__hire-card-inner">
@@ -189,7 +171,7 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
             <span className="hero__hire-text-inverted">HIRE ME</span>
             <div className="hero__hire-qr-wrap" onClick={e => e.stopPropagation()}>
               <a href="#" onClick={handleEmailQrClick} className="hero__hire-square-white">
-                <img src="/qr-email.svg" alt="Email QR Code" className="hero__hire-qr" />
+                <img src="/logos/qr-email.svg" alt="Email QR Code" className="hero__hire-qr" />
               </a>
             </div>
           </div>

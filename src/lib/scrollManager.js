@@ -1,29 +1,45 @@
 /**
  * scrollManager.js
- * Single source of truth for snap-container scroll locking.
- * Both App.jsx (section wipe) and Experience.jsx (detail panel) use this.
- * Uses a counter so two callers can lock independently — scroll only
- * unlocks when ALL callers have released it.
+ * Locks/unlocks page scroll on document body.
+ * Uses a counter so multiple callers can lock independently.
+ * Preserves scroll position so the page doesn't jump.
  */
 
-let _snap = null
 let _lockCount = 0
-
-export function initScrollManager(snapEl) {
-  _snap = snapEl
-}
+let _savedScrollY = 0
 
 export function lockScroll() {
   _lockCount++
-  if (_snap) _snap.style.overflow = 'hidden'
+  if (_lockCount === 1) {
+    _savedScrollY = window.scrollY
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${_savedScrollY}px`
+    document.body.style.left = '0'
+    document.body.style.right = '0'
+    document.body.style.overflow = 'hidden'
+  }
 }
 
 export function unlockScroll() {
   _lockCount = Math.max(0, _lockCount - 1)
-  if (_lockCount === 0 && _snap) _snap.style.overflow = ''
+  if (_lockCount === 0) {
+    const y = _savedScrollY
+    document.body.style.position = ''
+    document.body.style.top = ''
+    document.body.style.left = ''
+    document.body.style.right = ''
+    document.body.style.overflow = ''
+    window.scrollTo({ top: y, behavior: 'instant' })
+  }
 }
 
 export function forceUnlock() {
   _lockCount = 0
-  if (_snap) _snap.style.overflow = ''
+  const y = _savedScrollY
+  document.body.style.position = ''
+  document.body.style.top = ''
+  document.body.style.left = ''
+  document.body.style.right = ''
+  document.body.style.overflow = ''
+  window.scrollTo({ top: y, behavior: 'instant' })
 }

@@ -94,6 +94,7 @@
   bottom: 0;
   overflow: hidden;
   z-index: calc(var(--z-content) + 2);
+  pointer-events: none;
 }
 
 .hero__char-wipe-content {
@@ -247,21 +248,16 @@
 }
 /* ── Bottom marquee strip ── */
 .hero__marquee-strip {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  position: sticky;
+  top: 15px;
   height: 68px;
   background: #000;
   overflow: hidden;
-  z-index: calc(var(--z-content) + 2);
+  z-index: 100;
   cursor: pointer;
   user-select: none;
-  border-top: 2px solid #000;
   display: flex;
   align-items: center;
-  /* start hidden for intro; JS animates clip-path bottom→top */
-  clip-path: inset(100% 0 0 0);
 }
 
 
@@ -269,17 +265,20 @@
 .hero__marquee-track {
   display: flex;
   white-space: nowrap;
-  animation: marquee 18s linear infinite;
+  animation: marquee 36s linear infinite;
 }
 
 .hero__marquee-track span {
+  display: inline-flex;
+  align-items: center;
+  height: 68px;
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-bg);
-  padding-right: 0;
+  flex-shrink: 0;
 }
 
 @keyframes marquee {

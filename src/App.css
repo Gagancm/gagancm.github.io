@@ -42,6 +42,10 @@
   position: relative;
 }
 
+.hero-marquee-wrap {
+  position: relative;
+}
+
 /* Spacer between hero and about — gives scroll reveal room */
 .scroll-spacer {
   height: 40vh;
@@ -52,6 +56,10 @@
   background: var(--color-bg, #F40C3F);
   border-top: 15px solid #000;
   border-bottom: 15px solid #000;
+}
+
+.scroll-spacer--no-top-border {
+  border-top: none;
 }
 
 
@@ -91,6 +99,20 @@
   background: var(--color-bg, #F40C3F);
   position: relative;
   z-index: 2;
+}
+
+.snap-section--projects {
+  height: auto;
+  min-height: 100vh;
+  background: var(--color-bg, #F40C3F);
+  position: relative;
+}
+
+.snap-section--contact {
+  height: auto;
+  min-height: 100vh;
+  background: var(--color-bg, #F40C3F);
+  position: relative;
 }
 
 

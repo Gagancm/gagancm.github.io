@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { lockScroll, unlockScroll, forceUnlock } from '../../lib/scrollManager'
 import './Experience.css'
 
@@ -124,25 +124,67 @@ const GROUPED = [
 ]
 
 export default function Experience() {
-  const [openGroup, setOpenGroup] = useState(null)
-  const [selected, setSelected] = useState(null) // { company, entries[] }
+  const [expanded, setExpanded] = useState({})
+  const manualRef = useRef(false)
+  const manualTimerRef = useRef(null)
+  const groupRefs = useRef(GROUPED.map(() => null))
+
+  // Detail panel state
+  const [selected, setSelected] = useState(null)
   const [detailMounted, setDetailMounted] = useState(false)
+  const [panelBounds, setPanelBounds] = useState({ top: 0, bottom: 0 })
   const curtainRef = useRef(null)
   const contentRef = useRef(null)
+  const sectionRef = useRef(null)
 
-  // Cleanup: release scroll lock if component unmounts during animation
   useEffect(() => {
     return () => forceUnlock()
   }, [])
 
   const toggleGroup = (i) => {
-    setOpenGroup(prev => prev === i ? null : i)
+    manualRef.current = true
+    clearTimeout(manualTimerRef.current)
+    manualTimerRef.current = setTimeout(() => { manualRef.current = false }, 2000)
+    setExpanded(prev => ({ ...prev, [i]: !prev[i] }))
   }
 
-  const openDetail = (exp) => {
-    setSelected(exp)
+  useEffect(() => {
+    const onScroll = () => {
+      if (manualRef.current) return
+      const vh = window.innerHeight || 800
+      const threshold = vh * 0.45
+      setExpanded(prev => {
+        const next = { ...prev }
+        let changed = false
+        for (let i = 0; i < groupRefs.current.length; i++) {
+          const el = groupRefs.current[i]
+          if (!el) continue
+          const top = el.getBoundingClientRect().top
+          if (top < threshold && !next[i]) {
+            next[i] = true
+            changed = true
+          }
+        }
+        return changed ? next : prev
+      })
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const openDetail = (group) => {
+    // Calculate bounds: section top to section bottom in viewport
+    const section = sectionRef.current
+    if (section) {
+      const rect = section.getBoundingClientRect()
+      const top = Math.max(0, rect.top)
+      const bottom = Math.max(0, window.innerHeight - rect.bottom)
+      setPanelBounds({ top, bottom })
+    }
+    setSelected(group)
     setDetailMounted(true)
-    // Lock main scroll container
     lockScroll()
     setTimeout(() => {
       const bar = curtainRef.current
@@ -150,10 +192,8 @@ export default function Experience() {
       if (!bar || !content) return
       const panelW = bar.parentElement.offsetWidth
 
-      // Bar: start just off left edge, sweep to right
       bar.style.transition = 'none'
       bar.style.transform = 'translateX(-15px)'
-      // Content: fully clipped (hidden), reveal left-to-right in sync
       content.style.transition = 'none'
       content.style.clipPath = 'inset(0 100% 0 0)'
       void bar.offsetWidth
@@ -172,10 +212,8 @@ export default function Experience() {
     if (!bar || !content) return
     const panelW = bar.parentElement.offsetWidth
 
-    // Bar sweeps back in from right to left
     bar.style.transition = 'none'
     bar.style.transform = `translateX(${panelW}px)`
-    // Content: start revealed, clip from right-to-left in sync
     content.style.transition = 'none'
     content.style.clipPath = 'inset(0 0% 0 0)'
     void bar.offsetWidth
@@ -189,23 +227,29 @@ export default function Experience() {
     setTimeout(() => {
       setDetailMounted(false)
       setSelected(null)
-      // Restore main scroll container
       unlockScroll()
     }, 700)
   }
 
   return (
-    <section className="experience" id="experience" aria-label="Experience">
-      {/* Middle divider — always visible */}
+    <section className="experience" id="experience" aria-label="Experience" ref={sectionRef}>
+      <div className="experience__face" aria-hidden="true">
+        <div className="experience__face-inner">
+          <img src="/Faces/face.png" alt="" className="experience__face-img" />
+        </div>
+      </div>
       <div className="experience__divider" />
 
-      {/* LIST VIEW */}
       <div className="experience__content">
         <div className="experience__list">
           {GROUPED.map((group, gi) => {
-            const isOpen = openGroup === gi
+            const isOpen = !!expanded[gi]
             return (
-              <div key={gi} className={`experience__group ${isOpen ? 'experience__group--open' : ''}`}>
+              <div
+                key={gi}
+                ref={el => groupRefs.current[gi] = el}
+                className={`experience__group ${isOpen ? 'experience__group--open' : ''}`}
+              >
                 <button
                   type="button"
                   className="experience__company-btn"
@@ -214,16 +258,21 @@ export default function Experience() {
                 >
                   <span className="experience__company-name">{group.company}</span>
                   <span className="experience__company-arrow">
-                    {isOpen
-                      ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                      : <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                    }
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
                   </span>
                 </button>
                 <div className="experience__group-body">
                   <div className="experience__group-inner">
                     {group.entries.map((exp, ei) => (
-                      <div key={ei} className="experience__card">
+                      <motion.div
+                        key={ei}
+                        className="experience__card"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                        transition={{ delay: 0.3 + ei * 0.1, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      >
                         <div className="experience__card-accent" />
                         <div className="experience__card-body">
                           <strong className="experience__card-role">{exp.role}</strong>
@@ -236,7 +285,7 @@ export default function Experience() {
                             <span>View details →</span>
                           </button>
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -246,11 +295,9 @@ export default function Experience() {
         </div>
       </div>
 
-      {/* DETAIL PANEL — occupies right of middle divider */}
+      {/* DETAIL PANEL — curtain wipe reveal */}
       {detailMounted && selected && (
-        <div className="experience__detail-panel">
-
-          {/* Red content — hidden until bar sweeps past */}
+        <div className="experience__detail-panel" style={{ top: `${panelBounds.top}px`, bottom: `${panelBounds.bottom}px` }}>
           <div ref={contentRef} className="experience__detail-inner" style={{ clipPath: 'inset(0 100% 0 0)' }}>
             <motion.div
               initial={{ opacity: 0 }}
@@ -295,11 +342,9 @@ export default function Experience() {
             </motion.div>
           </div>
 
-          {/* Black curtain — starts covering, wipes off right to reveal content */}
           <div
             ref={curtainRef}
             className="experience__detail-curtain"
-
           />
         </div>
       )}

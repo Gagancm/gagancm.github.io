@@ -1,7 +1,8 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import Hero from './sections/Hero/Hero'
 import About from './sections/About/About'
 import Experience from './sections/Experience/Experience'
+import Projects from './sections/Projects/Projects'
 import Contact from './sections/Contact/Contact'
 import DesignPage from './sections/DesignPage/DesignPage'
 import SideNav from './components/SideNav/SideNav'
@@ -11,6 +12,7 @@ import { ThemeProvider } from './ThemeContext'
 import './App.css'
 
 function App() {
+  const marqueeRef = useRef(null)
   const [showDesign, setShowDesign] = useState(false)
   const [wipeTarget, setWipeTarget] = useState(null)
 
@@ -45,20 +47,32 @@ function App() {
         <Cursor heroReady={true} />
         <SideNav />
         <div className="page-inner">
-          <div className="snap-section">
-            <Hero
-              heroReady={true}
-              onBlogClick={handleBlogClick}
-              onHireMeClick={handleHireMeClick}
-              onThemeClick={handleThemeClick}
-            />
-          </div>
-          <div className="scroll-spacer">
-            <h2 className="about-header__title">About</h2>
-            <p className="about-header__subtitle">Who I Am & What I Do</p>
-          </div>
-          <div className="snap-section snap-section--about">
-            <About />
+          <div className="hero-marquee-wrap">
+            <div className="snap-section">
+              <Hero
+                heroReady={true}
+                onBlogClick={handleBlogClick}
+                onHireMeClick={handleHireMeClick}
+                onThemeClick={handleThemeClick}
+                marqueeRef={marqueeRef}
+              />
+            </div>
+            <div ref={marqueeRef} className="hero__marquee-strip" onClick={() => {
+              const track = document.querySelector('.hero__marquee-track')
+              if (track) track.style.animationPlayState = track.style.animationPlayState === 'paused' ? 'running' : 'paused'
+            }}>
+              <div className="hero__marquee-track">
+                <span>UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;</span>
+                <span>UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;</span>
+              </div>
+            </div>
+            <div className="scroll-spacer scroll-spacer--no-top-border">
+              <h2 className="about-header__title">About</h2>
+              <p className="about-header__subtitle">Who I Am & What I Do</p>
+            </div>
+            <div className="snap-section snap-section--about">
+              <About />
+            </div>
           </div>
           <div className="scroll-spacer">
             <h2 className="about-header__title">Experience</h2>
@@ -67,8 +81,20 @@ function App() {
           <div className="snap-section snap-section--experience">
             <Experience />
           </div>
-          {/* <div className="snap-section"><Contact /></div> */}
-          {/* TODO: Projects section will be redesigned and re-added here later */}
+          <div className="scroll-spacer">
+            <h2 className="about-header__title">Projects</h2>
+            <p className="about-header__subtitle">What I've Built</p>
+          </div>
+          <div className="snap-section snap-section--projects">
+            <Projects onCategoryClick={(id) => console.log('Navigate to:', id)} />
+          </div>
+          <div className="scroll-spacer">
+            <h2 className="about-header__title">Contact</h2>
+            <p className="about-header__subtitle">Let's Connect</p>
+          </div>
+          <div className="snap-section snap-section--contact">
+            <Contact />
+          </div>
         </div>
       </div>
     </ThemeProvider>

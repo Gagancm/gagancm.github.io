@@ -7,17 +7,17 @@ const TOOLS_DEV = [
   { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg' },
   { name: 'Node.js',    icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg' },
   { name: 'Python',     icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
-  { name: 'AWS',        icon: '/aws.svg' },
+  { name: 'AWS',        icon: '/logos/aws.svg' },
   { name: 'Docker',     icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg' },
 ]
 
 const TOOLS_DESIGN = [
-  { name: 'Figma',      icon: '/figma.svg' },
-  { name: 'Adobe CC',   icon: '/adobe.svg' },
-  { name: 'HTML5',      icon: '/html5.svg' },
-  { name: 'CSS3',       icon: '/css3.svg' },
-  { name: 'JavaScript', icon: '/js.svg' },
-  { name: 'Blender',    icon: '/blender.svg' },
+  { name: 'Figma',      icon: '/logos/figma.svg' },
+  { name: 'Adobe CC',   icon: '/logos/adobe.svg' },
+  { name: 'HTML5',      icon: '/logos/html5.svg' },
+  { name: 'CSS3',       icon: '/logos/css3.svg' },
+  { name: 'JavaScript', icon: '/logos/js.svg' },
+  { name: 'Blender',    icon: '/logos/blender.svg' },
 ]
 
 const EDU_LIST = [
@@ -125,10 +125,10 @@ function ShowcaseCard({
         <div className={`about__card-header${!showConnectIcons && !showDevTools && !showDesignTools ? ' about__card-header--compact' : ''}`}>
           {showConnectIcons && (
             <div className="about__card-connect-icons">
-              <img src="/mail 1.png" alt="Email" className="about__card-connect-icon" />
-              <img src="/linkedin 1.png" alt="LinkedIn" className="about__card-connect-icon" />
-              <img src="/github.png" alt="GitHub" className="about__card-connect-icon" />
-              <img src="/behance 1.png" alt="Behance" className="about__card-connect-icon" />
+              <img src="/logos/mail 1.png" alt="Email" className="about__card-connect-icon" />
+              <img src="/logos/linkedin 1.png" alt="LinkedIn" className="about__card-connect-icon" />
+              <img src="/logos/github.png" alt="GitHub" className="about__card-connect-icon" />
+              <img src="/logos/behance 1.png" alt="Behance" className="about__card-connect-icon" />
             </div>
           )}
           {showDevTools && (

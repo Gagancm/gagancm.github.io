@@ -87,7 +87,7 @@
   gap: 20px;
   /* Matches former TOP offset (68 + 15 + 8) */
   padding-top: 91px;
-  padding-bottom: 80px;
+  padding-bottom: calc(35vh + 550px);
   overflow: visible;
   pointer-events: none;
   min-height: min-content;
