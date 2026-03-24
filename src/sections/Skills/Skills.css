@@ -171,11 +171,11 @@
 }
 
 .skills__delay-0 { transition-delay: 0s; }
-.skills__delay-1 { transition-delay: 0.15s; }
-.skills__delay-card-0 { transition-delay: 0.3s; }
-.skills__delay-card-1 { transition-delay: 0.4s; }
-.skills__delay-card-2 { transition-delay: 0.5s; }
-.skills__delay-card-3 { transition-delay: 0.6s; }
+.skills__delay-1 { transition-delay: 0.1s; }
+.skills__delay-card-0 { transition-delay: 0.2s; }
+.skills__delay-card-1 { transition-delay: 0.3s; }
+.skills__delay-card-2 { transition-delay: 0.4s; }
+.skills__delay-card-3 { transition-delay: 0.5s; }
 
 /* ── Responsive ── */
 @media (max-width: 1100px) {

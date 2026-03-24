@@ -13,11 +13,26 @@ import './App.css'
 function App() {
   const [showDesign, setShowDesign] = useState(false)
   const [wipeTarget, setWipeTarget] = useState(null)
-  const [wipePhase, setWipePhase] = useState('idle')
-  const sentinelRef = useRef(null)
-  const wipeTriggeredRef = useRef(false)
-  const reverseTriggeredRef = useRef(false)
-  const cooldownRef = useRef(false)
+  const charRef = useRef(null)
+
+  useEffect(() => {
+    let visible = false
+    const onScroll = () => {
+      const about = document.querySelector('.snap-section--about')
+      const el = charRef.current
+      if (!about || !el) return
+      const rect = about.getBoundingClientRect()
+      const vh = window.innerHeight
+      const show = rect.top < vh && rect.bottom > vh * 0.3
+      if (show !== visible) {
+        visible = show
+        el.style.display = show ? 'block' : 'none'
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const handleBlogClick = useCallback(() => {
     setWipeTarget({ type: 'external', url: 'https://overgeared.me' })
@@ -40,108 +55,7 @@ function App() {
     }
   }, [wipeTarget])
 
-  // ── Section transition: about → experience (window scroll) ─────────────
-  useEffect(() => {
-    const triggerForward = () => {
-      wipeTriggeredRef.current = true
-      cooldownRef.current = true
 
-      const marquee = document.querySelector('.hero__marquee-strip')
-      if (marquee) {
-        marquee.style.transition = 'opacity 0.3s ease'
-        marquee.style.opacity = '0'
-        setTimeout(() => { marquee.style.display = 'none' }, 300)
-      }
-
-      setWipePhase('in')
-      setTimeout(() => {
-        const expEl = document.querySelector('#experience')
-        if (expEl) {
-          expEl.scrollIntoView({ behavior: 'instant', block: 'start' })
-        }
-        setWipePhase('hold')
-      }, 650)
-      setTimeout(() => { setWipePhase('out') }, 750)
-      setTimeout(() => {
-        setWipePhase('idle')
-        setTimeout(() => { cooldownRef.current = false }, 2000)
-      }, 1400)
-    }
-
-    const onScroll = () => {
-      if (wipeTriggeredRef.current || cooldownRef.current) return
-      const sentinel = sentinelRef.current
-      if (!sentinel) return
-      if (sentinel.getBoundingClientRect().top <= window.innerHeight - 95) {
-        triggerForward()
-      }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  // ── Reverse wipe: experience → about (window scroll) ───────────────────
-  const wipePhaseRef = useRef('idle')
-  useEffect(() => {
-    wipePhaseRef.current = wipePhase
-  }, [wipePhase])
-
-  useEffect(() => {
-    let lastScrollY = window.scrollY
-
-    const onScroll = () => {
-      const sy = window.scrollY
-      const scrollingUp = sy < lastScrollY
-      lastScrollY = sy
-      if (!scrollingUp) return
-      if (reverseTriggeredRef.current || !wipeTriggeredRef.current) return
-      if (wipePhaseRef.current !== 'idle') return
-
-      const sentinel = sentinelRef.current
-      if (!sentinel) return
-      if (sentinel.getBoundingClientRect().top >= 5) {
-        reverseTriggeredRef.current = true
-        cooldownRef.current = true
-
-        setWipePhase('in')
-        wipePhaseRef.current = 'in'
-
-        setTimeout(() => {
-          const aboutSnap = document.querySelector('.snap-section--about')
-          if (aboutSnap) {
-            const vh = window.innerHeight
-            const rect = aboutSnap.getBoundingClientRect()
-            const targetTop = window.scrollY + rect.bottom - vh
-            window.scrollTo({ top: targetTop, behavior: 'instant' })
-          }
-          const marquee = document.querySelector('.hero__marquee-strip')
-          if (marquee) {
-            marquee.style.display = ''
-            setTimeout(() => { marquee.style.opacity = '1' }, 50)
-          }
-          wipeTriggeredRef.current = false
-          reverseTriggeredRef.current = false
-          setWipePhase('hold')
-          wipePhaseRef.current = 'hold'
-        }, 650)
-
-        setTimeout(() => {
-          setWipePhase('out')
-          wipePhaseRef.current = 'out'
-        }, 750)
-
-        setTimeout(() => {
-          setWipePhase('idle')
-          wipePhaseRef.current = 'idle'
-          setTimeout(() => { cooldownRef.current = false }, 2000)
-        }, 1400)
-      }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   return (
     <ThemeProvider>
@@ -150,6 +64,9 @@ function App() {
       <div className="app">
         <Cursor heroReady={true} />
         <SideNav />
+        <div ref={charRef} className="about-character" style={{ display: 'none' }}>
+          <img src="/about-character.png" alt="" className="about-character__img" />
+        </div>
         <div className="page-inner">
           <div className="snap-section">
             <Hero
@@ -159,12 +76,13 @@ function App() {
               onThemeClick={handleThemeClick}
             />
           </div>
-          <div className="scroll-spacer" />
+          <div className="scroll-spacer">
+            <h2 className="about-header__title">About</h2>
+            <p className="about-header__subtitle">Who I Am & What I Do</p>
+          </div>
           <div className="snap-section snap-section--about">
             <About />
           </div>
-          <div className="section-divider" ref={sentinelRef} />
-          <div className={`section-wipe section-wipe--${wipePhase}`} />
           <div className="snap-section snap-section--experience">
             <Experience />
           </div>

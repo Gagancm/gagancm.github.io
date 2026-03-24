@@ -303,6 +303,7 @@
   z-index: 2;
   pointer-events: none;
   transform: translateX(-100%);
+  will-change: transform;
 }
 
 .experience__detail-entry {

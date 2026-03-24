@@ -133,9 +133,9 @@
 }
 
 .about2__wipe-delay-0 { transition-delay: 0s; }
-.about2__wipe-delay-1 { transition-delay: 0.2s; }
-.about2__wipe-delay-2 { transition-delay: 0.4s; }
-.about2__wipe-delay-3 { transition-delay: 0.6s; }
+.about2__wipe-delay-1 { transition-delay: 0.12s; }
+.about2__wipe-delay-2 { transition-delay: 0.24s; }
+.about2__wipe-delay-3 { transition-delay: 0.36s; }
 
 /* ── Responsive ── */
 @media (max-width: 1440px) {

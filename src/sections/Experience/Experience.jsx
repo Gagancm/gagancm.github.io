@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { lockScroll, unlockScroll } from '../../lib/scrollManager'
+import { lockScroll, unlockScroll, forceUnlock } from '../../lib/scrollManager'
 import './Experience.css'
 
 const EXPERIENCES = [
@@ -130,13 +130,16 @@ export default function Experience() {
   const curtainRef = useRef(null)
   const contentRef = useRef(null)
 
+  // Cleanup: release scroll lock if component unmounts during animation
+  useEffect(() => {
+    return () => forceUnlock()
+  }, [])
+
   const toggleGroup = (i) => {
-    console.log('[experience] toggleGroup', { index: i })
     setOpenGroup(prev => prev === i ? null : i)
   }
 
   const openDetail = (exp) => {
-    console.log('[experience] openDetail', { company: exp.company, entries: exp.entries.length })
     setSelected(exp)
     setDetailMounted(true)
     // Lock main scroll container
@@ -164,7 +167,6 @@ export default function Experience() {
   }
 
   const closeDetail = () => {
-    console.log('[experience] closeDetail start')
     const bar = curtainRef.current
     const content = contentRef.current
     if (!bar || !content) return
@@ -189,7 +191,6 @@ export default function Experience() {
       setSelected(null)
       // Restore main scroll container
       unlockScroll()
-      console.log('[experience] closeDetail complete')
     }, 700)
   }
 
