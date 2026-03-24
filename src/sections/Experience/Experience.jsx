@@ -266,26 +266,27 @@ export default function Experience() {
                 <div className="experience__group-body">
                   <div className="experience__group-inner">
                     {group.entries.map((exp, ei) => (
-                      <motion.div
+                      <motion.button
                         key={ei}
+                        type="button"
                         className="experience__card"
+                        onClick={() => openDetail(group)}
                         initial={{ opacity: 0, y: 12 }}
                         animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                         transition={{ delay: 0.3 + ei * 0.1, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                       >
-                        <div className="experience__card-accent" />
-                        <div className="experience__card-body">
-                          <strong className="experience__card-role">{exp.role}</strong>
+                        <span className="experience__card-num">{String(ei + 1).padStart(2, '0')}</span>
+                        <div className="experience__card-info">
+                          <span className="experience__card-role">{exp.role}</span>
                           <span className="experience__card-period">{exp.period} · {exp.type}</span>
-                          <button
-                            type="button"
-                            className="experience__card-btn"
-                            onClick={() => openDetail(group)}
-                          >
-                            <span>View details →</span>
-                          </button>
                         </div>
-                      </motion.div>
+                        <span className="experience__card-btn">
+                          <span>View</span>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        </span>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
