@@ -235,7 +235,7 @@ export default function Experience() {
     <section className="experience" id="experience" aria-label="Experience" ref={sectionRef}>
       <div className="experience__face" aria-hidden="true">
         <div className="experience__face-inner">
-          <img src="/Faces/face.png" alt="" className="experience__face-img" />
+          <img src="/faces/face.png" alt="" className="experience__face-img" />
         </div>
       </div>
       <div className="experience__divider" />

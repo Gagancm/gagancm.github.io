@@ -429,10 +429,10 @@ export default function About() {
         >
           <div className="about__card-links">
             {[
-              { href: 'mailto:cm.g@northeastern.edu', icon: '/mail 1.png', label: 'cm.g@northeastern.edu' },
-              { href: 'https://linkedin.com/in/gagancm', icon: '/linkedin 1.png', label: 'linkedin.com/in/gagancm' },
-              { href: 'https://github.com/Gagancm', icon: '/github.png', label: 'github.com/Gagancm' },
-              { href: 'https://behance.net/gagancm', icon: '/behance 1.png', label: 'behance.net/gagancm' },
+              { href: 'mailto:cm.g@northeastern.edu', icon: '/logos/mail 1.png', label: 'cm.g@northeastern.edu' },
+              { href: 'https://linkedin.com/in/gagancm', icon: '/logos/linkedin 1.png', label: 'linkedin.com/in/gagancm' },
+              { href: 'https://github.com/Gagancm', icon: '/logos/github.png', label: 'github.com/Gagancm' },
+              { href: 'https://behance.net/gagancm', icon: '/logos/behance 1.png', label: 'behance.net/gagancm' },
             ].map((link, i) => (
               <motion.a
                 key={i}
