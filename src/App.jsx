@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import Hero from './sections/Hero/Hero'
 import About from './sections/About/About'
 import Experience from './sections/Experience/Experience'
@@ -13,26 +13,6 @@ import './App.css'
 function App() {
   const [showDesign, setShowDesign] = useState(false)
   const [wipeTarget, setWipeTarget] = useState(null)
-  const charRef = useRef(null)
-
-  useEffect(() => {
-    let visible = false
-    const onScroll = () => {
-      const about = document.querySelector('.snap-section--about')
-      const el = charRef.current
-      if (!about || !el) return
-      const rect = about.getBoundingClientRect()
-      const vh = window.innerHeight
-      const show = rect.top < vh && rect.bottom > vh * 0.3
-      if (show !== visible) {
-        visible = show
-        el.style.display = show ? 'block' : 'none'
-      }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   const handleBlogClick = useCallback(() => {
     setWipeTarget({ type: 'external', url: 'https://overgeared.me' })
@@ -64,9 +44,6 @@ function App() {
       <div className="app">
         <Cursor heroReady={true} />
         <SideNav />
-        <div ref={charRef} className="about-character" style={{ display: 'none' }}>
-          <img src="/about-character.png" alt="" className="about-character__img" />
-        </div>
         <div className="page-inner">
           <div className="snap-section">
             <Hero
@@ -82,6 +59,10 @@ function App() {
           </div>
           <div className="snap-section snap-section--about">
             <About />
+          </div>
+          <div className="scroll-spacer">
+            <h2 className="about-header__title">Experience</h2>
+            <p className="about-header__subtitle">Where I've Worked</p>
           </div>
           <div className="snap-section snap-section--experience">
             <Experience />

@@ -201,8 +201,6 @@ export default function Experience() {
 
       {/* LIST VIEW */}
       <div className="experience__content">
-        <h2 className="experience__title">Experience</h2>
-        <p className="experience__subtitle">Work History</p>
         <div className="experience__list">
           {GROUPED.map((group, gi) => {
             const isOpen = openGroup === gi

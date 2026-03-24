@@ -3,11 +3,69 @@
 .about {
   position: relative;
   width: 100%;
-  height: 500%;
+  height: auto;
   background: #F40C3F;
 }
 
+/* Two columns: narrow character (left) + cards (right)
+   Do not use height:100% here — parent .about is height:auto; percentages break
+   intrinsic height so the stack (and Connect card) can fall past the viewport. */
+.about__layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 28%) minmax(0, 1fr);
+  width: 100%;
+  align-items: start;
+}
 
+.about__col--character {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* Left side of layout, inside .page-inner (~15px) so art clears the black frame */
+  align-items: flex-start;
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  box-sizing: border-box;
+  overflow-x: visible;
+  overflow-y: visible;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.about__character {
+  /* Wide art grows right from the left column edge (after frame gutter) */
+  width: 355%;
+  max-width: 1620px;
+  min-width: 500px;
+  max-height: min(100vh, 100dvh);
+  margin-left: 0;
+  margin-right: 0;
+  flex-shrink: 0;
+  transform: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.about__character__img {
+  width: 100%;
+  height: auto;
+  max-height: min(100vh, 100dvh);
+  object-fit: contain;
+  object-position: left bottom;
+  display: block;
+}
+
+.about__col--cards {
+  position: relative;
+  min-width: 0;
+}
 
 .about__divider {
   position: absolute;
@@ -22,10 +80,17 @@
 
 
 .about__clip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  /* Matches former TOP offset (68 + 15 + 8) */
+  padding-top: 91px;
+  padding-bottom: 80px;
+  overflow: visible;
   pointer-events: none;
+  min-height: min-content;
 }
 
 .about__clip > * {
@@ -36,7 +101,7 @@
    BASE CARD
 ──────────────────────────────────────────── */
 .about__card {
-  position: absolute;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -52,14 +117,21 @@
   min-height: 352px;
 }
 
-.about__card--right {
-  right: 3%;
-  width: clamp(280px, 30vw, 420px);
+/* Cards column: width + zig-zag via flex align-self (each card follows the one above) */
+.about__card--track {
+  width: clamp(280px, 36vw, 440px);
 }
 
-.about__card--left {
-  left: 44%;
-  width: clamp(280px, 30vw, 420px);
+.about__card--track-right {
+  align-self: flex-end;
+  margin-right: 3%;
+  margin-left: 0;
+}
+
+.about__card--track-left {
+  align-self: flex-start;
+  margin-left: clamp(12px, 16%, 180px);
+  margin-right: 0;
 }
 
 /* ────────────────────────────────────────────
@@ -471,18 +543,14 @@
 
 /* ── 1440x900 (MacBook Pro 15") ── */
 @media (min-width: 1400px) and (max-width: 1500px) and (min-height: 850px) and (max-height: 950px) {
-  .about {
-    height: 480%;
-  }
-  
   .about__card {
     min-height: 320px;
   }
-  
+
   .about__card-img {
     height: 240px;
   }
-  
+
   .about__card-header {
     height: 240px;
   }
@@ -490,22 +558,18 @@
 
 /* ── 1366x768 (Common laptop) ── */
 @media (min-width: 1300px) and (max-width: 1400px) and (max-height: 800px) {
-  .about {
-    height: 520%;
-  }
-  
   .about__card {
     min-height: 300px;
   }
-  
+
   .about__card-img {
     height: 220px;
   }
-  
+
   .about__card-header {
     height: 220px;
   }
-  
+
   .about__card-img-title {
     font-size: 18px;
   }
@@ -513,28 +577,26 @@
 
 /* ── 1024px - 1439px (small laptops / large tablets landscape) ── */
 @media (min-width: 1024px) and (max-width: 1439px) {
-  .about {
-    height: 480%;
+  .about__card--track {
+    width: clamp(260px, 34vw, 400px);
   }
-  
-  .about__card--right {
-    right: 2%;
-    width: clamp(260px, 28vw, 380px);
+
+  .about__card--track-right {
+    margin-right: 2%;
   }
-  
-  .about__card--left {
-    left: 40%;
-    width: clamp(260px, 28vw, 380px);
+
+  .about__card--track-left {
+    margin-left: clamp(10px, 14%, 160px);
   }
-  
+
   .about__card-img {
     height: 220px;
   }
-  
+
   .about__card-header {
     height: 220px;
   }
-  
+
   .about__card-connect-icon,
   .about__card-tool-icon {
     width: 54px;
@@ -550,7 +612,15 @@
     background: #F40C3F;
     padding: 6rem 2rem 8rem;
   }
-  
+
+  .about__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .about__col--character {
+    display: none !important;
+  }
+
   .about__divider {
     display: none;
   }
@@ -559,6 +629,11 @@
     position: static;
     inset: auto;
     overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 2rem;
+    padding-bottom: 1rem;
   }
 
   .about__card {
@@ -569,18 +644,22 @@
     max-width: 500px;
   }
 
-  .about__card--right,
-  .about__card--left {
-    right: auto;
-    left: auto;
+  .about__card--track {
     width: 100%;
     max-width: 500px;
   }
-  
+
+  .about__card--track-right,
+  .about__card--track-left {
+    align-self: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   .about__card-img {
     height: 280px;
   }
-  
+
   .about__card-header {
     height: 280px;
   }
@@ -594,7 +673,15 @@
     background: #F40C3F;
     padding: 4rem 1.5rem 5rem;
   }
-  
+
+  .about__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .about__col--character {
+    display: none !important;
+  }
+
   .about__divider {
     display: none;
   }
@@ -617,21 +704,25 @@
     min-height: 280px;
   }
 
-  .about__card--right,
-  .about__card--left {
-    right: auto;
-    left: auto;
+  .about__card--track {
     width: 100%;
   }
-  
+
+  .about__card--track-right,
+  .about__card--track-left {
+    justify-self: stretch;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
   .about__card-img {
     height: 200px;
   }
-  
+
   .about__card-header {
     height: 200px;
   }
-  
+
   .about__card-connect-icon,
   .about__card-tool-icon {
     width: 48px;
@@ -648,6 +739,14 @@
     padding: 5rem 1.5rem 6rem;
   }
 
+  .about__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .about__col--character {
+    display: none !important;
+  }
+
   .about__divider {
     display: none;
   }
@@ -656,6 +755,11 @@
     position: static;
     inset: auto;
     overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-top: 1.5rem;
+    padding-bottom: 1rem;
   }
 
   .about__card {
@@ -666,12 +770,16 @@
     max-width: 420px;
   }
 
-  .about__card--right,
-  .about__card--left {
-    right: auto;
-    left: auto;
+  .about__card--track {
     width: 100%;
     max-width: 420px;
+  }
+
+  .about__card--track-right,
+  .about__card--track-left {
+    align-self: center;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 
@@ -680,11 +788,11 @@
   .about {
     padding: 4rem 1.25rem 5rem;
   }
-  
+
   .about__card-img {
     height: 240px;
   }
-  
+
   .about__card-header {
     height: 240px;
   }
@@ -700,35 +808,35 @@
     border-radius: 12px;
     min-height: 300px;
   }
-  
+
   .about__card-img {
     height: 220px;
     border-radius: 10px;
   }
-  
+
   .about__card-header {
     height: 220px;
   }
-  
+
   .about__card-img-title {
     font-size: 18px;
   }
-  
+
   .about__card-img-cat {
     font-size: 10px;
   }
-  
+
   .about__card-connect-icon,
   .about__card-tool-icon {
     width: 52px;
     height: 52px;
     border-radius: 12px;
   }
-  
+
   .about__card-overview {
     font-size: 15px;
   }
-  
+
   .about__card-desc {
     font-size: 11.5px;
   }
@@ -739,25 +847,25 @@
   .about {
     padding: 3rem 0.85rem 4rem;
   }
-  
+
   .about__card {
     border-radius: 12px;
     max-width: 100%;
   }
-  
+
   .about__card-img {
     height: 200px;
   }
-  
+
   .about__card-header {
     height: 200px;
     padding: 0 12px 12px;
   }
-  
+
   .about__card-details-inner {
     padding: 16px 16px 18px;
   }
-  
+
   .about__card-connect-icon,
   .about__card-tool-icon {
     width: 48px;

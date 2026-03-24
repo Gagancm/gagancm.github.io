@@ -54,6 +54,7 @@ const expandVariants = {
 
 function ShowcaseCard({
   index,
+  id,
   className,
   style,
   title,
@@ -99,6 +100,7 @@ function ShowcaseCard({
 
   return (
     <motion.div
+      id={id}
       ref={handleRootRef}
       className={`about__card ${className || ''} ${open ? 'about__card--open' : ''}`}
       style={style}
@@ -219,17 +221,12 @@ function ShowcaseCard({
   )
 }
 
-const GAP = 20
-const TOP = 68 + 15 + 8
-
 export default function About() {
   const sectionRef = useRef(null)
   const card1Ref   = useRef(null)
   const cardRefs   = [useRef(null), useRef(null), useRef(null), useRef(null), useRef(null), useRef(null)]
-  const [scrollY, setScrollY] = useState(0)
-  const [cardH,   setCardH]   = useState(352)
-  const cardHRef = useRef(352)
-  const [openCard, setOpenCard] = useState(null)
+  /** Cards stay expanded once scroll has opened them; scroll never auto-collapses */
+  const [expanded, setExpanded] = useState({})
   const manualRef = useRef(false)
   const manualTimerRef = useRef(null)
 
@@ -237,39 +234,28 @@ export default function About() {
     manualRef.current = true
     clearTimeout(manualTimerRef.current)
     manualTimerRef.current = setTimeout(() => { manualRef.current = false }, 2000)
-    setOpenCard(prev => prev === id ? null : id)
+    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }))
   }
-  const cardHLockedRef = useRef(false)
 
   useEffect(() => {
-    if (card1Ref.current && !cardHLockedRef.current) {
-      const h = card1Ref.current.offsetHeight
-      setCardH(h)
-      cardHRef.current = h
-      cardHLockedRef.current = true
-    }
-  }, [])
-
-  useEffect(() => {
-    const getScrollY = () => window.scrollY
-
     const onScroll = () => {
-      const sy = getScrollY()
-      setScrollY(sy)
-      if (!manualRef.current) {
-        const vh = window.innerHeight || 800
-        const threshold = vh * 0.30
-        const sectionOffsetTop = sectionRef.current ? sectionRef.current.offsetTop : 0
-        let autoOpen = null
+      if (manualRef.current) return
+      const vh = window.innerHeight || 800
+      const threshold = vh * 0.3
+      setExpanded((prev) => {
+        const next = { ...prev }
+        let changed = false
         for (let i = 0; i < cardRefs.length; i++) {
           const el = cardRefs[i].current
           if (!el) continue
-          const cardAbsTop = sectionOffsetTop + el.offsetTop
-          const cardViewportTop = cardAbsTop - sy
-          if (cardViewportTop < threshold) autoOpen = i
+          const top = el.getBoundingClientRect().top
+          if (top < threshold && !next[i]) {
+            next[i] = true
+            changed = true
+          }
         }
-        setOpenCard(autoOpen)
-      }
+        return changed ? next : prev
+      })
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -277,44 +263,24 @@ export default function About() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const getTranslate = (startFraction, lag = 0) => {
-    const vh = window.innerHeight || 800
-    const start = vh * startFraction
-    const end   = vh * (startFraction + 0.8)
-    const p = Math.max(0, Math.min(1, (scrollY - start) / (end - start)))
-    const eased = 1 - Math.pow(1 - p, 2)
-    return (1 - Math.max(0, eased - lag)) * 100
-  }
-
-  const pos = [
-    TOP,
-    TOP + (cardH + GAP),
-    TOP + (cardH + GAP) * 2,
-    TOP + (cardH + GAP) * 3,
-    TOP + (cardH + GAP) * 4,
-    TOP + (cardH + GAP) * 5,
-  ]
-
-  const ty = [
-    getTranslate(0.5,  0),
-    getTranslate(0.5,  0.15),
-    getTranslate(0.9,  0),
-    getTranslate(0.9,  0.15),
-    getTranslate(1.3,  0),
-    getTranslate(1.3,  0.15),
-  ]
-
   return (
     <section className="about" id="about" aria-label="About" ref={sectionRef}>
-      <div className="about__clip">
+      <div className="about__layout">
+        <div className="about__col about__col--character" aria-hidden="true">
+          <div className="about__character">
+            <img src="/about-character.png" alt="" className="about__character__img" />
+          </div>
+        </div>
+        <div className="about__col about__col--cards">
+          <div className="about__clip">
 
         <ShowcaseCard
           index={0}
           cardRef={card1Ref}
-          className="about__card--right"
-          style={{ top: pos[0] }}
+          id="about-card-profile"
+          className="about__card--track about__card--track-right"
           elRef={cardRefs[0]}
-          open={openCard === 0} onToggle={() => toggleCard(0)}
+          open={!!expanded[0]} onToggle={() => toggleCard(0)}
           title="Gagan CM"
           category="Chigateri Mahadeswara"
           hasImage={true}
@@ -326,10 +292,9 @@ export default function About() {
 
         <ShowcaseCard
           index={1}
-          className="about__card--left"
-          style={{ top: pos[1] }}
+          className="about__card--track about__card--track-left"
           elRef={cardRefs[1]}
-          open={openCard === 1} onToggle={() => toggleCard(1)}
+          open={!!expanded[1]} onToggle={() => toggleCard(1)}
           title="Design Skills"
           category="I'm always developing my skills"
           hasImage={false}
@@ -342,10 +307,9 @@ export default function About() {
 
         <ShowcaseCard
           index={2}
-          className="about__card--right"
-          style={{ top: pos[2] }}
+          className="about__card--track about__card--track-right"
           elRef={cardRefs[2]}
-          open={openCard === 2} onToggle={() => toggleCard(2)}
+          open={!!expanded[2]} onToggle={() => toggleCard(2)}
           title="Dev Stack"
           category="Full-Stack & Cloud Engineering"
           hasImage={false}
@@ -368,7 +332,7 @@ export default function About() {
                 key={i}
                 className="about__card-lang-row"
                 initial={{ opacity: 0, x: -12 }}
-                animate={openCard === 2 ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
+                animate={!!expanded[2] ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
                 transition={{ delay: 0.15 + i * 0.06, duration: 0.35, ease: 'easeOut' }}
               >
                 <span className="about__card-lang-label">{item.lang}</span>
@@ -377,7 +341,7 @@ export default function About() {
                     className="about__card-lang-bar-fill"
                     style={{ background: item.color }}
                     initial={{ width: 0 }}
-                    animate={openCard === 2 ? { width: `${item.pct}%` } : { width: 0 }}
+                    animate={!!expanded[2] ? { width: `${item.pct}%` } : { width: 0 }}
                     transition={{ delay: 0.2 + i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                   />
                 </div>
@@ -389,10 +353,9 @@ export default function About() {
 
         <ShowcaseCard
           index={3}
-          className="about__card--left"
-          style={{ top: pos[3] }}
+          className="about__card--track about__card--track-left"
           elRef={cardRefs[3]}
-          open={openCard === 3} onToggle={() => toggleCard(3)}
+          open={!!expanded[3]} onToggle={() => toggleCard(3)}
           title="Education"
           category="Academic Background"
           hasImage={false}
@@ -406,7 +369,7 @@ export default function About() {
                 key={i}
                 className="about__card-edu-item"
                 initial={{ opacity: 0, y: 10 }}
-                animate={openCard === 3 ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                animate={!!expanded[3] ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                 transition={{ delay: 0.1 + i * 0.08, duration: 0.35, ease: 'easeOut' }}
               >
                 <div className="about__card-edu-dot" />
@@ -425,10 +388,9 @@ export default function About() {
 
         <ShowcaseCard
           index={4}
-          className="about__card--right"
-          style={{ top: pos[4] }}
+          className="about__card--track about__card--track-right"
           elRef={cardRefs[4]}
-          open={openCard === 4} onToggle={() => toggleCard(4)}
+          open={!!expanded[4]} onToggle={() => toggleCard(4)}
           title="What I Do"
           category="Roles & Disciplines"
           hasImage={false}
@@ -442,7 +404,7 @@ export default function About() {
                 key={i}
                 className="about__card-role-item"
                 initial={{ opacity: 0, x: 12 }}
-                animate={openCard === 4 ? { opacity: 1, x: 0 } : { opacity: 0, x: 12 }}
+                animate={!!expanded[4] ? { opacity: 1, x: 0 } : { opacity: 0, x: 12 }}
                 transition={{ delay: 0.1 + i * 0.07, duration: 0.35, ease: 'easeOut' }}
               >
                 <span className="about__card-role-title">{r.role}</span>
@@ -454,10 +416,9 @@ export default function About() {
 
         <ShowcaseCard
           index={5}
-          className="about__card--left"
-          style={{ top: pos[5] }}
+          className="about__card--track about__card--track-left"
           elRef={cardRefs[5]}
-          open={openCard === 5} onToggle={() => toggleCard(5)}
+          open={!!expanded[5]} onToggle={() => toggleCard(5)}
           title="Connect"
           category="Let's Work Together"
           hasImage={false}
@@ -480,7 +441,7 @@ export default function About() {
                 rel="noreferrer"
                 className="about__card-link"
                 initial={{ opacity: 0, y: 8 }}
-                animate={openCard === 5 ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                animate={!!expanded[5] ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
                 transition={{ delay: 0.1 + i * 0.07, duration: 0.3, ease: 'easeOut' }}
               >
                 <img src={link.icon} className="about__card-link-icon" alt="" />
@@ -490,6 +451,8 @@ export default function About() {
           </div>
         </ShowcaseCard>
 
+          </div>
+        </div>
       </div>
     </section>
   )

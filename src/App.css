@@ -33,35 +33,13 @@
   box-sizing: border-box;
 }
 
-/* About section — taller to fit both cards + expanded states */
+/* About section — min scroll height; grows with stacked cards + expanded content */
 .snap-section--about {
-  height: 290vh;
+  min-height: 290vh;
+  height: auto;
   overflow: visible;
   margin-bottom: 0;
   position: relative;
-}
-
-/* ── About character — fixed bottom-left, shown only during about section ── */
-.about-character {
-  position: fixed;
-  bottom: 0;
-  left: 15px;
-  width: 104vw;
-  max-width: 1500px;
-  z-index: 50;
-  pointer-events: none;
-}
-
-.about-character__img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-@media (max-width: 1023px) {
-  .about-character {
-    display: none !important;
-  }
 }
 
 /* Spacer between hero and about — gives scroll reveal room */
@@ -72,6 +50,8 @@
   align-items: center;
   justify-content: center;
   background: var(--color-bg, #F40C3F);
+  border-top: 15px solid #000;
+  border-bottom: 15px solid #000;
 }
 
 
@@ -173,7 +153,8 @@
 /* ── 1440x900 (MacBook Pro) ── */
 @media (min-width: 1400px) and (max-width: 1500px) and (min-height: 850px) and (max-height: 950px) {
   .snap-section--about {
-    height: 270vh;
+    min-height: 270vh;
+    height: auto;
     margin-bottom: 0;
   }
   
@@ -185,7 +166,8 @@
 /* ── 1366x768 (Common laptop) ── */
 @media (min-width: 1300px) and (max-width: 1400px) and (max-height: 800px) {
   .snap-section--about {
-    height: 320vh;
+    min-height: 320vh;
+    height: auto;
     margin-bottom: 0;
   }
   
@@ -197,7 +179,8 @@
 /* ── 1024px - 1439px (small laptops) ── */
 @media (min-width: 1024px) and (max-width: 1439px) {
   .snap-section--about {
-    height: 280vh;
+    min-height: 280vh;
+    height: auto;
     margin-bottom: 0;
   }
   
@@ -232,8 +215,10 @@
 
   .scroll-spacer {
     height: 25vh;
+    border-top-width: 10px;
+    border-bottom-width: 10px;
   }
-  
+
   .section-divider {
     height: 10px;
   }
@@ -280,6 +265,8 @@
   
   .scroll-spacer {
     height: 15vh;
+    border-top-width: 8px;
+    border-bottom-width: 8px;
   }
   
   .section-divider {
