@@ -8,9 +8,14 @@
   z-index: 999999;
   width: 15px;
   pointer-events: auto;
+  cursor: grab;
 }
 
-/* ── Full height black track ── */
+.sidenav--dragging {
+  cursor: grabbing;
+}
+
+/* ── Full height track ── */
 .sidenav__track {
   position: relative;
   width: 15px;
@@ -26,30 +31,9 @@
   width: 8px;
   height: 5px;
   background: var(--color-bg);
-  transition: top 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: none;
   pointer-events: none;
 }
-
-/* ── Clickable segments ── */
-.sidenav__segment {
-  position: absolute;
-  left: 0;
-  width: 15px;
-  height: 20%;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  outline: none;
-}
-
-.sidenav__segment:nth-child(2) { top: 0%; }
-.sidenav__segment:nth-child(3) { top: 20%; }
-.sidenav__segment:nth-child(4) { top: 40%; }
-.sidenav__segment:nth-child(5) { top: 60%; }
-.sidenav__segment:nth-child(6) { top: 80%; }
-
-
 
 /* ── Responsive ── */
 @media (max-width: 480px) {

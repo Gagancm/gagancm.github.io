@@ -342,7 +342,13 @@
   margin-left: 15px;
   overflow-y: auto;
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.25) rgba(0, 0, 0, 0.1);
 }
+.experience__detail-inner::-webkit-scrollbar { width: 8px; }
+.experience__detail-inner::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); }
+.experience__detail-inner::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.25); border-radius: 4px; }
+.experience__detail-inner::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.4); }
 
 .experience__detail-content {
   display: flex;
