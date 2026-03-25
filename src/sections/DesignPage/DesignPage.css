@@ -1139,6 +1139,7 @@
 
   .dpage__filters {
     flex-wrap: wrap;
+    border-bottom: none;
   }
 
   .dpage__filter {

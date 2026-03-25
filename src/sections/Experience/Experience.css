@@ -889,13 +889,27 @@
 
   .experience__detail-metric {
     padding: 0.85rem 1rem;
+    min-width: 100%;
   }
 
   .experience__detail-metric-value {
     font-size: 1.75rem;
   }
 
+  .experience__detail-role {
+    font-size: 1rem;
+  }
+
   .experience__detail-footer {
     padding: 1rem;
+  }
+
+  .experience__card-btn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.65rem;
+  }
+
+  .experience__card-role {
+    font-size: 0.9rem;
   }
 }

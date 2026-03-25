@@ -346,6 +346,10 @@
     gap: 0.5rem;
     align-items: flex-start;
   }
+
+  .contact__face {
+    opacity: 0.15;
+  }
 }
 
 @media (max-width: 480px) {
@@ -358,7 +362,24 @@
     margin-bottom: 1.5rem;
   }
 
+  .contact__eyebrow {
+    font-size: 11px;
+    margin-bottom: 1rem;
+  }
+
+  .contact__desc {
+    font-size: 0.9rem;
+  }
+
   .contact__link-value {
     font-size: 0.95rem;
+  }
+
+  .contact__link-num {
+    display: none;
+  }
+
+  .contact__face {
+    display: none;
   }
 }

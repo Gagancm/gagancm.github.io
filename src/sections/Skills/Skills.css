@@ -187,9 +187,24 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .skills {
+    padding: 2.5rem 1.5rem;
+  }
+  .skills__title {
+    font-size: 52px;
+  }
+  .skills__card {
+    padding: 1.25rem 1.5rem;
+  }
+  .skills__card-heading {
+    font-size: 26px;
+  }
+}
+
 @media (max-width: 768px) {
   .skills {
-    padding: 2rem;
+    padding: 2rem 1.25rem;
     height: auto;
     min-height: calc(100vh - 20px);
   }
@@ -199,5 +214,39 @@
   }
   .skills__title {
     font-size: 48px;
+  }
+  .skills__header {
+    gap: 1rem;
+  }
+  .skills__card {
+    padding: 1.25rem 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .skills {
+    padding: 1.5rem 1rem;
+    gap: 1.5rem;
+  }
+  .skills__title {
+    font-size: 36px;
+  }
+  .skills__subtitle {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+  }
+  .skills__header {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .skills__card {
+    padding: 1rem;
+    gap: 0.5rem;
+  }
+  .skills__card-heading {
+    font-size: 22px;
+  }
+  .skills__item {
+    font-size: 12px;
   }
 }
