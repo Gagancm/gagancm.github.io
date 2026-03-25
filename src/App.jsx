@@ -13,7 +13,7 @@ import './App.css'
 
 function App() {
   const marqueeRef = useRef(null)
-  const [showDesign, setShowDesign] = useState(false)
+  const [activeCategory, setActiveCategory] = useState(null)
   const [wipeTarget, setWipeTarget] = useState(null)
 
   const handleBlogClick = useCallback(() => {
@@ -41,7 +41,17 @@ function App() {
 
   return (
     <ThemeProvider>
-      {showDesign && <DesignPage onBack={() => setShowDesign(false)} />}
+      {activeCategory && <DesignPage
+        category={activeCategory}
+        onBack={() => {
+          setActiveCategory(null)
+          setTimeout(() => {
+            const el = document.getElementById('projects')
+            if (el) el.scrollIntoView({ behavior: 'instant' })
+          }, 50)
+        }}
+        onNavigate={(id) => setActiveCategory(id)}
+      />}
       <PageWipe active={!!wipeTarget} onDone={handleWipeDone} />
       <div className="app">
         <Cursor heroReady={true} />
@@ -86,7 +96,7 @@ function App() {
             <p className="about-header__subtitle">What I've Built</p>
           </div>
           <div className="snap-section snap-section--projects">
-            <Projects onCategoryClick={(id) => console.log('Navigate to:', id)} />
+            <Projects onCategoryClick={(id) => setActiveCategory(id)} />
           </div>
           <div className="scroll-spacer">
             <h2 className="about-header__title">Contact</h2>

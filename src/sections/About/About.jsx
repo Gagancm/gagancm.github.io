@@ -178,7 +178,7 @@ function AboutRow({ card }) {
           obs.disconnect()
         }
       },
-      { threshold: 0.3 }
+      { rootMargin: '-50% 0px -50% 0px', threshold: 0 }
     )
     obs.observe(el)
     return () => obs.disconnect()

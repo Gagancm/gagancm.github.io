@@ -9,6 +9,8 @@ const EXPERIENCES = [
     company: 'Conifer Health Solutions',
     period: 'Jul 2025 – Nov 2025',
     type: 'Full-time · Remote',
+    tags: ['MS SQL Server', 'Angular', 'Blazor', 'Machine Learning', 'Python'],
+    metrics: [{ value: '30%', label: 'Faster Data Retrieval' }],
     details: [
       'Designed and implemented stored procedures to optimize healthcare data workflows in MS SQL Server, reducing data retrieval times by 30%.',
       'Developed and enhanced features for the Conifer Health portal using Angular and Blazor, improving user experience and streamlining access to critical healthcare data.',
@@ -20,6 +22,8 @@ const EXPERIENCES = [
     company: 'Adobe',
     period: 'Feb 2025 – Jul 2025',
     type: 'Part-time · Boston, MA',
+    tags: ['Content Creation', 'Brand Strategy', 'Social Media', 'Adobe CC'],
+    metrics: [{ value: 'Global', label: 'Ambassador Network' }],
     details: [
       'Created engaging content highlighting Adobe products and shared through personal social media channels to increase brand awareness.',
       'Participated in the global Adobe Student Ambassador network, collaborating with peers worldwide to exchange innovative ideas and implementation strategies.',
@@ -30,6 +34,8 @@ const EXPERIENCES = [
     company: 'Accenture',
     period: 'Jul 2023 – Jul 2024',
     type: 'Full-time · Bengaluru, India',
+    tags: ['React.js', 'Splunk', 'SIEM', 'Component Libraries'],
+    metrics: [{ value: '40%', label: 'Faster Load Time' }],
     details: [
       'SIEM Integration, Splunk Administration — led frontend development with React.js.',
       'Designed reusable component libraries and reduced load time by 40% via code splitting.',
@@ -41,6 +47,8 @@ const EXPERIENCES = [
     company: 'Accenture',
     period: 'Jan 2023 – Jul 2023',
     type: 'Full-time · Bengaluru, India · Hybrid',
+    tags: ['AlienVault', 'CI/CD', 'Unit Testing', 'Malware Analysis'],
+    metrics: [{ value: '85%', label: 'Test Coverage' }],
     details: [
       'Malware Analysis, AlienVault — built and maintained enterprise web applications.',
       'Implemented CI/CD pipelines and wrote unit tests achieving 85% coverage.',
@@ -52,6 +60,8 @@ const EXPERIENCES = [
     company: 'Accenture',
     period: 'Jan 2022 – Jan 2023',
     type: 'Full-time · Bengaluru, India · Hybrid',
+    tags: ['Angular', 'React.js', 'Agile', 'Enterprise Stack'],
+    metrics: [],
     details: [
       'Agile Development, React.js — onboarded and trained in enterprise stack.',
       'Developed UI components in Angular and fixed critical bugs in production systems.',
@@ -63,6 +73,8 @@ const EXPERIENCES = [
     company: 'Self-employed',
     period: 'Jan 2022 – Jul 2024',
     type: 'Freelance · Remote',
+    tags: ['Figma', 'Illustrator', 'Photoshop', 'Procreate', 'Brand Identity'],
+    metrics: [{ value: '40%', label: 'Brand Perception Lift' }, { value: '15%', label: 'Q1 Sales Growth' }],
     details: [
       'Delivered UI/web mockups, logo design, and brand identity work for early-stage startups across multiple client engagements.',
       'Led end-to-end brand and packaging design for Anavarna — a sustainable product brand — achieving 40% increase in brand sustainability perception and 15% Q1 sales growth.',
@@ -74,6 +86,8 @@ const EXPERIENCES = [
     company: 'Self-employed',
     period: 'Jul 2022 – Jun 2024',
     type: 'Personal Project · Remote',
+    tags: ['Docker', 'Traefik', 'Linux', 'Nginx', 'Self-Hosted'],
+    metrics: [],
     details: [
       'Configured, deployed, and managed self-owned cloud servers ensuring robust and scalable infrastructure for personal projects.',
       'Implemented a fully Dockerized environment supporting a blog, media management, and additional services using Docker, Reverse Proxy (Traefik), Linux Server.',
@@ -84,6 +98,8 @@ const EXPERIENCES = [
     company: 'Basicfirst Learning',
     period: 'Jun 2021 – Oct 2021',
     type: 'Full-time · Remote',
+    tags: ['Wireframes', 'Prototyping', 'Dashboards', 'UI/UX'],
+    metrics: [{ value: '30%', label: 'Faster Navigation' }, { value: '20%', label: 'Fewer Support Queries' }],
     details: [
       'Served as a UI/UX Design Intern creating wireframes, prototypes, and mockups improving design efficiency by 25% and contributing to a 15% increase in user engagement.',
       'Developed intuitive dashboards to enhance user experience and streamline data access.',
@@ -95,6 +111,8 @@ const EXPERIENCES = [
     company: 'Carve Startup Labs',
     period: 'Apr 2020 – Mar 2021',
     type: 'Internship · Remote',
+    tags: ['Graphic Design', 'Video', 'Cover Design', 'Branding'],
+    metrics: [{ value: '100+', label: 'Videos Designed' }],
     details: [
       'Implementation of unique designs for 100+ videos as a Graphic Designer.',
       'Designed cover pages to encourage youngsters in a start-up through an online platform.',
@@ -105,6 +123,8 @@ const EXPERIENCES = [
     company: 'Decibels Lab',
     period: 'Oct 2020 · 1 mo',
     type: 'Internship',
+    tags: ['MATLAB', 'Simulation', 'Mathematical Modeling'],
+    metrics: [],
     details: [
       'Engaged in developing mathematical models for various mechanical systems.',
       'Utilized specialized software tools to simulate and analyze the behavior of mechanical systems.',
@@ -301,45 +321,120 @@ export default function Experience() {
         <div className="experience__detail-panel" style={{ top: `${panelBounds.top}px`, bottom: `${panelBounds.bottom}px` }}>
           <div ref={contentRef} className="experience__detail-inner" style={{ clipPath: 'inset(0 100% 0 0)' }}>
             <motion.div
+              className="experience__detail-content"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.55, duration: 0.4, ease: 'easeOut' }}
             >
-              <button type="button" className="experience__back" onClick={closeDetail}>
-                <span>← Back</span>
-              </button>
-              <motion.p
-                className="experience__detail-company"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.65, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {selected.company}
-              </motion.p>
-              {selected.entries.map((exp, i) => (
-                <motion.div
-                  key={i}
-                  className="experience__detail-entry"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 + i * 0.12, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              {/* Header with watermark */}
+              <div className="experience__detail-header">
+                <span className="experience__detail-watermark" aria-hidden="true">
+                  {String(GROUPED.findIndex(g => g.company === selected.company) + 1).padStart(2, '0')}
+                </span>
+                <button type="button" className="experience__back" onClick={closeDetail}>
+                  <span>← Back</span>
+                </button>
+                <motion.span
+                  className="experience__detail-eyebrow"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6, duration: 0.35 }}
                 >
-                  <h3 className="experience__detail-role">{exp.role}</h3>
-                  <p className="experience__detail-period">{exp.period} · {exp.type}</p>
-                  <ul className="experience__detail-list">
-                    {exp.details.map((d, j) => (
-                      <motion.li
-                        key={j}
-                        initial={{ opacity: 0, x: -8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.8 + i * 0.12 + j * 0.06, duration: 0.3, ease: 'easeOut' }}
-                      >
-                        {d}
-                      </motion.li>
-                    ))}
-                  </ul>
+                  {selected.entries[0].period.split('–')[0].trim()} — {selected.entries[selected.entries.length - 1].period.includes('–') ? selected.entries[selected.entries.length - 1].period.split('–')[1]?.trim() || 'Present' : selected.entries[selected.entries.length - 1].period}
+                </motion.span>
+                <motion.h2
+                  className="experience__detail-company"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.65, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {selected.company}
+                </motion.h2>
+                <motion.div
+                  className="experience__detail-header-meta"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.7, duration: 0.35 }}
+                >
+                  <span className="experience__detail-count">
+                    {selected.entries.length} {selected.entries.length === 1 ? 'Role' : 'Roles'}
+                  </span>
+                  <span className="experience__detail-meta-sep" />
+                  <span className="experience__detail-count">{selected.entries[0].type}</span>
                 </motion.div>
-              ))}
+              </div>
+
+              {/* Metrics strip — only if entries have metrics */}
+              {selected.entries.some(e => e.metrics?.length > 0) && (
+                <motion.div
+                  className="experience__detail-metrics"
+                  initial={{ clipPath: 'inset(0 100% 0 0)' }}
+                  animate={{ clipPath: 'inset(0 0 0 0)' }}
+                  transition={{ delay: 0.7, duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+                >
+                  {selected.entries.flatMap(e => e.metrics || []).map((m, i) => (
+                    <div key={i} className="experience__detail-metric">
+                      <span className="experience__detail-metric-value">{m.value}</span>
+                      <span className="experience__detail-metric-label">{m.label}</span>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+
+              {/* Role entries */}
+              <div className="experience__detail-entries">
+                {selected.entries.map((exp, i) => (
+                  <motion.div
+                    key={i}
+                    className="experience__detail-entry"
+                    initial={{ clipPath: 'inset(0 100% 0 0)' }}
+                    animate={{ clipPath: 'inset(0 0 0 0)' }}
+                    transition={{ delay: 0.75 + i * 0.15, duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+                  >
+                    {/* Entry top bar */}
+                    <div className="experience__detail-entry-header">
+                      <span className="experience__detail-num">{String(i + 1).padStart(2, '0')}</span>
+                      <div className="experience__detail-entry-info">
+                        <h3 className="experience__detail-role">{exp.role}</h3>
+                        <span className="experience__detail-period">{exp.period}</span>
+                      </div>
+                      <span className="experience__detail-type">{exp.type}</span>
+                    </div>
+
+                    {/* Tags */}
+                    {exp.tags?.length > 0 && (
+                      <div className="experience__detail-tags">
+                        {exp.tags.map((tag, ti) => (
+                          <span key={ti} className="experience__detail-tag">{tag}</span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Details as structured items */}
+                    <div className="experience__detail-items">
+                      {exp.details.map((d, j) => (
+                        <motion.div
+                          key={j}
+                          className="experience__detail-item"
+                          initial={{ opacity: 0, x: -12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.9 + i * 0.15 + j * 0.07, duration: 0.35, ease: 'easeOut' }}
+                        >
+                          <span className="experience__detail-item-line" />
+                          <p>{d}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Footer */}
+              <div className="experience__detail-footer">
+                <span className="experience__detail-footer-text">
+                  {selected.entries.length} {selected.entries.length === 1 ? 'position' : 'positions'} at {selected.company}
+                </span>
+              </div>
             </motion.div>
           </div>
 

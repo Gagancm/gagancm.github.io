@@ -38,7 +38,7 @@ export default function Projects({ onCategoryClick }) {
           obs.disconnect()
         }
       },
-      { threshold: 0.05 }
+      { rootMargin: '-30% 0px -70% 0px', threshold: 0 }
     )
     obs.observe(sectionRef.current)
     return () => obs.disconnect()
