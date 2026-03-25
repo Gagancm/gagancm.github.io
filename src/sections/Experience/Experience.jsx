@@ -255,6 +255,42 @@ export default function Experience() {
     <section className="experience" id="experience" aria-label="Experience" ref={sectionRef}>
       <div className="experience__face" aria-hidden="true">
         <div className="experience__face-inner">
+          <div className="experience__face-rays">
+            <svg className="experience__face-rays-svg" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice">
+              {Array.from({ length: 30 }, (_, i) => {
+                const a1 = (i * 12) * Math.PI / 180;
+                const a2 = ((i + 1) * 12) * Math.PI / 180;
+                const r = 700;
+                return (
+                  <path
+                    key={i}
+                    d={`M0,0 L${Math.cos(a1)*r},${Math.sin(a1)*r} L${Math.cos(a2)*r},${Math.sin(a2)*r} Z`}
+                    fill="none"
+                    stroke="#000"
+                    strokeWidth="1.5"
+                  />
+                );
+              })}
+            </svg>
+            {Array.from({ length: 30 }, (_, i) => {
+              const a1 = i * 12;
+              const a2 = (i + 1) * 12;
+              const r = 150;
+              const x1 = 50 + Math.cos(a1 * Math.PI / 180) * r;
+              const y1 = 50 + Math.sin(a1 * Math.PI / 180) * r;
+              const x2 = 50 + Math.cos(a2 * Math.PI / 180) * r;
+              const y2 = 50 + Math.sin(a2 * Math.PI / 180) * r;
+              return (
+                <div
+                  key={i}
+                  className="experience__face-wedge-clip"
+                  style={{ clipPath: `polygon(50% 50%, ${x1}% ${y1}%, ${x2}% ${y2}%)` }}
+                >
+                  <div className="experience__face-wedge" />
+                </div>
+              );
+            })}
+          </div>
           <img src="/faces/face.png" alt="" className="experience__face-img" />
         </div>
       </div>
