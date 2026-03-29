@@ -1,0 +1,157 @@
+{{!-- Home page template --}}
+
+{{#contentFor "preload"}}
+  <link rel="preload" href="{{asset "css/home.css"}}" as="style" />
+  <link rel="preload" href="{{asset "css/listing.css"}}" as="style" />
+  <link rel="preload" href="{{asset "js/home.js"}}" as="script" />
+{{/contentFor}}
+
+{{#contentFor "styles"}}
+  <link rel="stylesheet" type="text/css" href="{{asset "css/home.css"}}" media="screen" />
+  <link rel="stylesheet" type="text/css" href="{{asset "css/listing.css"}}" media="screen" />
+{{/contentFor}}
+
+{{!< default}}
+
+{{> header background=@site.cover_image}}
+
+<main class="main-wrap">
+  {{!-- Hero --}}
+  {{> hero background=@site.cover_image}}
+  <div class="m-hero__content" data-animate="fade-down">
+    <h1 class="m-hero-title bigger">{{@site.title}}</h1>
+    {{#if @site.description}}
+      <p class="m-hero-description bigger">{{@site.description}}</p>
+    {{/if}}
+    {{#if @site.members_enabled}}
+      <a href="#/portal/signup" class="m-button filled" data-portal="signup">Subscribe</a>
+    {{/if}}
+  </div>
+  </section>
+
+  <div class="l-content">
+    <div class="p-home-grid">
+
+      {{!-- Top row: Featured post (left) + first regular post (right) --}}
+      <div class="p-home-grid__top">
+        {{!-- Featured posts slider --}}
+        {{#get "posts" filter="featured:true" include="authors,tags" limit="10" as |featured|}}
+          {{#if featured}}
+            <div class="p-featured-slider">
+              <div class="p-featured-slider__track">
+                {{#foreach featured}}
+                  <article class="p-featured-card" data-slide="{{@index}}">
+                    <a href="{{url}}" class="p-featured-card__link">
+                      <div class="p-featured-card__image">
+                        <span class="p-featured-card__badge">★ Featured</span>
+                        {{#if feature_image}}
+                          <img src="{{img_url feature_image size="l"}}" alt="{{title}}" loading="lazy">
+                        {{/if}}
+                      </div>
+                      <div class="p-featured-card__body">
+                        <div class="p-featured-card__meta">
+                          <span class="p-featured-card__number">{{@number}}</span>
+                          {{#if primary_tag}}
+                            <span class="p-featured-card__tag">{{primary_tag.name}}</span>
+                          {{/if}}
+                          <span class="p-featured-card__year">{{date published_at format="YYYY"}}</span>
+                        </div>
+                        <h2 class="p-featured-card__title">{{title}}</h2>
+                        {{#if custom_excerpt}}
+                          <p class="p-featured-card__excerpt">{{custom_excerpt}}</p>
+                        {{else if excerpt}}
+                          <p class="p-featured-card__excerpt">{{excerpt words="20"}}</p>
+                        {{/if}}
+                        <div class="p-featured-card__cta">
+                          <span>Read Post</span>
+                          <span class="p-featured-card__arrow">↗</span>
+                        </div>
+                      </div>
+                    </a>
+                  </article>
+                {{/foreach}}
+              </div>
+              <div class="p-featured-slider__nav">
+                <button class="p-featured-slider__btn js-featured-prev" aria-label="Previous featured post">←</button>
+                <button class="p-featured-slider__btn js-featured-next" aria-label="Next featured post">→</button>
+              </div>
+            </div>
+          {{/if}}
+        {{/get}}
+
+        {{!-- First regular post beside featured --}}
+        {{#foreach posts limit="1"}}
+          <article class="p-post-card p-post-card--side {{#if feature_image}}p-post-card--has-image{{/if}}">
+            <a href="{{url}}" class="p-post-card__link">
+              {{#if feature_image}}
+                <div class="p-post-card__image">
+                  <img src="{{img_url feature_image size="m"}}" alt="{{title}}" loading="lazy">
+                </div>
+              {{/if}}
+              <div class="p-post-card__body">
+                <div class="p-post-card__top">
+                  {{#if primary_tag}}
+                    <span class="p-post-card__tag">{{primary_tag.name}}</span>
+                  {{/if}}
+                </div>
+                <h2 class="p-post-card__title">{{title}}</h2>
+                {{#if custom_excerpt}}
+                  <p class="p-post-card__excerpt">{{custom_excerpt}}</p>
+                {{else if excerpt}}
+                  <p class="p-post-card__excerpt">{{excerpt words="15"}}</p>
+                {{/if}}
+                <div class="p-post-card__footer">
+                  <span class="p-post-card__date">{{date published_at timeago="true"}}</span>
+                  <span>&bull;</span>
+                  <span>{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}</span>
+                  <span class="p-post-card__arrow">↗</span>
+                </div>
+              </div>
+            </a>
+          </article>
+        {{/foreach}}
+      </div>
+
+      {{!-- Remaining posts — 3 per row --}}
+      <div class="p-home-grid__posts">
+        {{#foreach posts from="2"}}
+          <article class="p-post-card {{#if feature_image}}p-post-card--has-image{{/if}}">
+            <a href="{{url}}" class="p-post-card__link">
+              {{#if feature_image}}
+                <div class="p-post-card__image">
+                  <img src="{{img_url feature_image size="m"}}" alt="{{title}}" loading="lazy">
+                </div>
+              {{/if}}
+              <div class="p-post-card__body">
+                <div class="p-post-card__top">
+                  {{#if primary_tag}}
+                    <span class="p-post-card__tag">{{primary_tag.name}}</span>
+                  {{/if}}
+                </div>
+                <h2 class="p-post-card__title">{{title}}</h2>
+                {{#if custom_excerpt}}
+                  <p class="p-post-card__excerpt">{{custom_excerpt}}</p>
+                {{else if excerpt}}
+                  <p class="p-post-card__excerpt">{{excerpt words="15"}}</p>
+                {{/if}}
+                <div class="p-post-card__footer">
+                  <span class="p-post-card__date">{{date published_at timeago="true"}}</span>
+                  <span>&bull;</span>
+                  <span>{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}</span>
+                  <span class="p-post-card__arrow">↗</span>
+                </div>
+              </div>
+            </a>
+          </article>
+        {{/foreach}}
+      </div>
+
+    </div>
+
+    {{pagination}}
+  </div>
+</main>
+
+{{#contentFor "scripts"}}
+  <script defer src="{{asset "js/home.js"}}"></script>
+{{/contentFor}}

@@ -1,0 +1,23 @@
+{
+  "name": "portfolio-studio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "start": "sanity start"
+  },
+  "dependencies": {
+    "@sanity/image-url": "^1.1.0",
+    "@sanity/vision": "^3.77.2",
+    "dotenv": "^17.3.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sanity": "^3.77.2",
+    "styled-components": "^6.1.0"
+  },
+  "devDependencies": {
+    "@sanity/eslint-config-studio": "^4.0.0"
+  }
+}

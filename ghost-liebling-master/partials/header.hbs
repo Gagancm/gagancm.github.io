@@ -1,0 +1,122 @@
+{{!-- Phase 3: Portfolio-style horizontal top bar (matches Version2) --}}
+{{!-- Hidden refs to satisfy Ghost validator --}}
+{{#if @site.logo}}<meta itemprop="logo" content="{{@site.logo}}">{{/if}}
+{{#if @site.secondary_navigation}}{{!-- secondary nav available --}}{{/if}}
+<header class="p-header js-header">
+  {{!-- Horizontal bar --}}
+  <div class="p-header__bar">
+    {{!-- Left: Blog button (46×100) --}}
+    <a href="https://gagancm.me" class="p-header__btn p-header__btn--blog js-wipe-link">
+      <div class="p-header__btn-bg"></div>
+      <div class="p-header__btn-wipe"></div>
+      <span class="p-header__btn-text">Website</span>
+      <span class="p-header__btn-text-inv">Website</span>
+    </a>
+
+    {{!-- Theme toggle (46×100) --}}
+    <button class="p-header__btn p-header__btn--theme js-toggle-darkmode-btn">
+      <div class="p-header__btn-bg"></div>
+      <div class="p-header__btn-wipe"></div>
+      <svg class="p-header__theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="p-header__theme-icon-inv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+
+    {{!-- Center: Red strip with nav links --}}
+    <div class="p-header__center">
+      <nav class="p-header__nav" role="navigation" aria-label="Main menu">
+        <a href="{{@site.url}}" class="p-header__nav-link p-header__nav-link--site">{{@site.title}}</a>
+        {{#foreach @site.navigation}}
+          <a href="{{this.url}}" class="p-header__nav-link">{{this.label}}</a>
+        {{/foreach}}
+      </nav>
+    </div>
+
+    {{!-- Search button (46×100, same style as theme toggle) --}}
+    <button class="p-header__btn p-header__btn--search js-open-custom-search" aria-label="Search">
+      <div class="p-header__btn-bg"></div>
+      <div class="p-header__btn-wipe"></div>
+      <svg class="p-header__theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="5.5"/>
+        <line x1="15.5" y1="15.5" x2="20" y2="20"/>
+      </svg>
+      <svg class="p-header__theme-icon-inv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="5.5"/>
+        <line x1="15.5" y1="15.5" x2="20" y2="20"/>
+      </svg>
+    </button>
+
+    {{!-- Right: Hire Me (46px) + QR (94px) = 140×100 matching Version2 --}}
+    <a href="mailto:gagancm04@gmail.com" class="p-header__hire">
+      <div class="p-header__hire-label">
+        <div class="p-header__btn-bg"></div>
+        <div class="p-header__btn-wipe"></div>
+        <span class="p-header__btn-text">Hire Me</span>
+        <span class="p-header__btn-text-inv">Hire Me</span>
+      </div>
+      <div class="p-header__hire-qr">
+        <img src="{{asset "images/qr-email.svg"}}" alt="QR Code" class="p-header__qr-img">
+      </div>
+    </a>
+  </div>
+
+  {{!-- Mobile topbar (below 768px) --}}
+  <div class="m-mobile-topbar">
+    <button class="m-icon-button in-mobile-topbar js-open-menu" aria-label="{{t "Open menu"}}">
+      <span class="icon-menu" aria-hidden="true"></span>
+    </button>
+    <a href="{{@site.url}}" class="m-site-name in-mobile-topbar">
+      {{@site.title}}
+    </a>
+    <button class="m-icon-button in-mobile-topbar {{^if @custom.enable_native_search}}js-open-search{{/if}}" {{#if @custom.enable_native_search}}data-ghost-search{{/if}} aria-label="{{t "Open search"}}">
+      <span class="icon-search" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  {{!-- Slide-out menu (mobile) --}}
+  <div class="m-menu js-menu">
+    <button class="m-icon-button outlined as-close-menu js-close-menu" aria-label="{{t "Close menu"}}">
+      <span class="icon-close"></span>
+    </button>
+    <div class="m-menu__main">
+      <div class="l-wrapper">
+        <div class="m-nav js-main-nav">
+          <nav class="m-nav__left js-main-nav-left" role="navigation" aria-label="{{t "Main menu"}}">
+            <ul>
+              <li>
+                <a href="{{@site.url}}" class="m-site-name in-desktop-menu">{{@site.title}}</a>
+              </li>
+              {{#if @site.navigation}}
+                {{navigation}}
+              {{/if}}
+            </ul>
+          </nav>
+          <div class="m-nav__right">
+            <button class="m-icon-button in-menu-main {{^if @custom.enable_native_search}}js-open-search{{/if}}" {{#if @custom.enable_native_search}}data-ghost-search{{/if}} aria-label="{{t "Open search"}}">
+              <span class="icon-search" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

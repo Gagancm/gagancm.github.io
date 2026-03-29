@@ -1,0 +1,32 @@
+{{!-- Reusable post card matching home page design --}}
+<article class="p-post-card {{#if feature_image}}p-post-card--has-image{{/if}} {{#if featured}}p-post-card--featured{{/if}}">
+  <a href="{{url}}" class="p-post-card__link">
+    {{#if feature_image}}
+      <div class="p-post-card__image">
+        <img src="{{img_url feature_image size="m"}}" alt="{{title}}" loading="lazy">
+      </div>
+    {{/if}}
+    {{#if featured}}
+      <span class="p-post-card__badge">★ Featured</span>
+    {{/if}}
+    <div class="p-post-card__body">
+      <div class="p-post-card__top">
+        {{#if primary_tag}}
+          <span class="p-post-card__tag">{{primary_tag.name}}</span>
+        {{/if}}
+      </div>
+      <h2 class="p-post-card__title">{{title}}</h2>
+      {{#if custom_excerpt}}
+        <p class="p-post-card__excerpt">{{custom_excerpt}}</p>
+      {{else if excerpt}}
+        <p class="p-post-card__excerpt">{{excerpt words="15"}}</p>
+      {{/if}}
+      <div class="p-post-card__footer">
+        <span class="p-post-card__date">{{date published_at timeago="true"}}</span>
+        <span>&bull;</span>
+        <span>{{reading_time minute="1 min read" minutes="% min read"}}</span>
+        <span class="p-post-card__arrow">↗</span>
+      </div>
+    </div>
+  </a>
+</article>
