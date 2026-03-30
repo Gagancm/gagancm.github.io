@@ -1,9 +1,9 @@
 # Portfolio Project — Claude Context
 
 ## Project Overview
-Personal portfolio website for **Gagan CM** (creative developer/designer). Three versions exist but **only Version2 is actively being developed**.
+Personal portfolio website for **Gagan CM** (creative developer/designer). Three versions exist but **only portfolio-main is actively being developed**.
 
-## Tech Stack (Version2)
+## Tech Stack (portfolio-main)
 - React + Vite
 - Framer Motion (used in About cards and Experience card animations)
 - CSS `clip-path: inset()` for wipe/reveal animations
@@ -12,7 +12,7 @@ Personal portfolio website for **Gagan CM** (creative developer/designer). Three
 - Scroll lock via `document.body` position:fixed pattern (`src/lib/scrollManager.js`)
 
 ## Working Rules
-- **Only work on Version2** unless explicitly told otherwise
+- **Only work on portfolio-main** unless explicitly told otherwise
 - Keep timestamped memory notes for all session changes (for revertability)
 - User prefers direct action over long explanations
 - User cares deeply about visual details — viewport-specific layout, z-index layering, animation pacing
@@ -118,7 +118,7 @@ All sections (About2, Contact, Skills, Projects) use the same pattern:
 ```
 
 ## Ghost Blog Retheme (`ghost-liebling-master/`)
-Liebling Ghost theme being restyled to match Version2 portfolio UI/design exactly. See `GHOST_BLOG_RETHEME_PLAN.md` for full plan.
+Liebling Ghost theme being restyled to match portfolio-main portfolio UI/design exactly. See `GHOST_BLOG_RETHEME_PLAN.md` for full plan.
 
 ### Constraints
 - **No build pipeline** — All changes go in compiled CSS (`assets/css/app.css`) or inline in `default.hbs`
@@ -139,7 +139,7 @@ Liebling Ghost theme being restyled to match Version2 portfolio UI/design exactl
 - Phase 0: Fonts (Barlow + Barlow Condensed + Covered By Your Grace)
 - Phase 1: Colors (light=red, dark=#111, light as default)
 - Phase 2: Frame border + SideNav + page wipe
-- Phase 3: Navbar (horizontal bar with Version2 button specs)
+- Phase 3: Navbar (horizontal bar with portfolio-main button specs)
 - Phase 4: Sticky marquee (home page only, below navbar)
 - Phase 5: Hero restyle (red bg, clip-path wipe, subscribe button hover)
 - Phase 6: Custom home grid — featured slider + post cards with black wipe hover
@@ -163,10 +163,10 @@ ghost-liebling-master/          # Ghost blog theme (Liebling, being restyled)
 ├── default.hbs                 # Main template — all custom CSS/JS inline here
 ├── partials/header.hbs         # Custom navbar (horizontal bar)
 ├── assets/css/app.css          # Compiled CSS (minified, font-family replaced)
-├── assets/images/qr-email.svg  # QR code copied from Version2
+├── assets/images/qr-email.svg  # QR code copied from portfolio-main
 └── package.json                # Theme config (unused custom settings removed)
 
-Version2/
+portfolio-main/
 ├── src/
 │   ├── lib/heroIntro.js          # Hero intro animation orchestrator
 │   ├── lib/scrollManager.js      # Body scroll lock (position:fixed pattern)
@@ -185,7 +185,7 @@ Version2/
 
 ## Session notes
 
-- **2026-03-23**: Duplicated `Version2` to sibling folder `About-Section` (full project copy excluding `node_modules` and `.git`). Run `npm install` inside `About-Section` before dev/build.
+- **2026-03-23**: Duplicated `portfolio-main` to sibling folder `About-Section` (full project copy excluding `node_modules` and `.git`). Run `npm install` inside `About-Section` before dev/build.
 - **2026-03-23** (`About-Section` only): App trimmed to `scroll-spacer` (About title) + `About` section; Hero, Experience, PageWipe, and DesignPage shell removed. SideNav tracks `page-top` + `about` only.
 - **2026-03-23** (`About-Section`): About character uses JS `top` (not `bottom:0`): top edge tracks `#about-card-profile` at start of about scroll, eases to viewport bottom-left by end of section; avoids covering scroll spacer. First card has `id="about-card-profile"`.
 - **2026-03-23** (`About-Section`): Character position clamps so lerp cannot sit above profile card while card top is relevant; delayed blend `p` range; `CARD_TOP_ALIGN_NUDGE` for hair vs card edge.

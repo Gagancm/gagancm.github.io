@@ -1,4 +1,4 @@
-# Version2 Portfolio — Unified Plan
+# portfolio-main Portfolio — Unified Plan
 
 > **Scope:** Sanity CMS admin portal for managing all portfolio content, replacing hardcoded project data with a headless CMS. Includes Behance-style module editor, image management, and category-specific rendering.
 
@@ -51,7 +51,7 @@
 
 ```
 Portfolio/
-  Version2/                    # Existing React portfolio (Vite)
+  portfolio-main/                    # Existing React portfolio (Vite)
   studio/                      # NEW — Sanity Studio (admin portal)
     ├── sanity.config.js       # Studio config
     ├── sanity.cli.js          # CLI config
@@ -71,9 +71,9 @@ Portfolio/
 npm create sanity@latest -- --template clean --project-id <ID> --dataset production
 ```
 
-**Version2 additions:**
+**portfolio-main additions:**
 ```bash
-cd Version2
+cd portfolio-main
 npm install @sanity/client @sanity/image-url
 ```
 
@@ -292,9 +292,9 @@ Each module is a Sanity object type (drag-and-drop reorderable in Studio):
 
 ---
 
-### C3. Sanity Client in Version2
+### C3. Sanity Client in portfolio-main
 
-**New file: `Version2/src/lib/sanity.js`**
+**New file: `portfolio-main/src/lib/sanity.js`**
 ```js
 import { createClient } from '@sanity/client'
 import imageUrlBuilder from '@sanity/image-url'
@@ -365,7 +365,7 @@ export const allCategories = `
 
 ---
 
-### C4. Version2 Integration — Replace Hardcoded Data
+### C4. portfolio-main Integration — Replace Hardcoded Data
 
 #### Data Flow Change
 ```
@@ -440,7 +440,7 @@ const normalizeModules = (modules) => modules?.map(m => ({
 
 For photography, drawings, digital art — NOT the module system. A masonry/bento grid.
 
-**New file: `Version2/src/sections/DesignPage/GalleryRenderer.jsx`**
+**New file: `portfolio-main/src/sections/DesignPage/GalleryRenderer.jsx`**
 
 ```jsx
 const GalleryRenderer = ({ images, onImageClick }) => (
@@ -599,9 +599,9 @@ PHASE 2 — Seed Data (Migrate PAGE_CONFIG → Sanity)
 ├─ Add modules[] to the 1 project that already has them (Portfolio Website)
 ├─ Verify data in Studio — edit, reorder, preview
 │
-PHASE 3 — Version2 Integration
+PHASE 3 — portfolio-main Integration
 │
-├─ C3: Add @sanity/client + @sanity/image-url to Version2
+├─ C3: Add @sanity/client + @sanity/image-url to portfolio-main
 ├─ C3: Create src/lib/sanity.js (client + urlFor + GROQ queries)
 ├─ C4: Create useSanityProjects hook
 ├─ C4: Replace PAGE_CONFIG reads in DesignPage.jsx with Sanity fetches
@@ -631,7 +631,7 @@ PHASE 6 — Deploy Studio
 ├─ Deploy Sanity Studio (sanity deploy → <name>.sanity.studio)
 ├─ Or self-host at admin.gagancm.me (Netlify/Vercel)
 ├─ Set up CORS origins (localhost:5173 + gagancm.me)
-├─ Test production build of Version2 with Sanity data
+├─ Test production build of portfolio-main with Sanity data
 │
 PHASE 7 — Cleanup & Optimization
 │
@@ -651,14 +651,14 @@ PHASE 7 — Cleanup & Optimization
 | `studio/` | New directory — Sanity Studio project | 1 |
 | `studio/schemas/*.js` | New — all content schemas | 1 |
 | `studio/structure/deskStructure.js` | New — custom admin sidebar | 1 |
-| `Version2/package.json` | Add @sanity/client, @sanity/image-url | 3 |
-| `Version2/src/lib/sanity.js` | New — Sanity client + queries | 3 |
-| `Version2/src/hooks/useSanityProjects.js` | New — data fetching hooks | 3 |
-| `Version2/src/sections/DesignPage/DesignPage.jsx` | Replace PAGE_CONFIG with Sanity fetches | 3 |
-| `Version2/src/sections/DesignPage/ModuleRenderer.jsx` | Add type normalization for Sanity data | 3 |
-| `Version2/src/sections/DesignPage/GalleryRenderer.jsx` | New — bento/masonry grid for Other | 4 |
-| `Version2/src/sections/DesignPage/DesignPage.css` | Add gallery styles | 4 |
-| `Version2/src/sections/Projects/Projects.jsx` | Fetch dynamic category counts | 7 |
+| `portfolio-main/package.json` | Add @sanity/client, @sanity/image-url | 3 |
+| `portfolio-main/src/lib/sanity.js` | New — Sanity client + queries | 3 |
+| `portfolio-main/src/hooks/useSanityProjects.js` | New — data fetching hooks | 3 |
+| `portfolio-main/src/sections/DesignPage/DesignPage.jsx` | Replace PAGE_CONFIG with Sanity fetches | 3 |
+| `portfolio-main/src/sections/DesignPage/ModuleRenderer.jsx` | Add type normalization for Sanity data | 3 |
+| `portfolio-main/src/sections/DesignPage/GalleryRenderer.jsx` | New — bento/masonry grid for Other | 4 |
+| `portfolio-main/src/sections/DesignPage/DesignPage.css` | Add gallery styles | 4 |
+| `portfolio-main/src/sections/Projects/Projects.jsx` | Fetch dynamic category counts | 7 |
 
 **No changes to:** App.jsx routing, Hero, About, Experience, Skills, Contact, SideNav, scrollManager, Lightbox, heroIntro.js.
 
@@ -679,7 +679,7 @@ PHASE 7 — Cleanup & Optimization
 └─────────────────────────────┘                │
                                                 ▼
                                ┌──────────────────────────┐
-                               │  Version2 React App       │
+                               │  portfolio-main React App       │
                                │  gagancm.me               │
                                │                            │
                                │  / → HomePage              │
