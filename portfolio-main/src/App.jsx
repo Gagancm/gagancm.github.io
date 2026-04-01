@@ -106,14 +106,16 @@ function App() {
   }, [navigate])
 
   const handleDesignBack = useCallback(() => {
+    sessionStorage.setItem('heroScrolledAway', '1')
+    sessionStorage.setItem('returnToProjects', '1')
     setReturningHome(true)
     navigate('/')
-    // Scroll to projects section after HomePage mounts, then reveal
     setTimeout(() => {
       const el = document.getElementById('projects')
-      if (el) el.scrollIntoView({ behavior: 'instant', block: 'center' })
+      if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
       setReturningHome(false)
-    }, 80)
+      sessionStorage.removeItem('returnToProjects')
+    }, 120)
   }, [navigate])
 
   const handleDesignNavigate = useCallback((id) => {

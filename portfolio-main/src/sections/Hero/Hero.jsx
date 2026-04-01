@@ -17,6 +17,39 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
   const introCompleteRef = useRef(false)
 
   const [scrollProgress, setScrollProgress] = useState(0)
+  const [showThemeTooltip, setShowThemeTooltip] = useState(false)
+  const [tooltipMsg, setTooltipMsg] = useState('')
+  const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 })
+  const [showScrollHint, setShowScrollHint] = useState(true)
+  const [scrollMsg, setScrollMsg] = useState('psst... scroll down, I made stuff')
+  const tooltipTimer = useRef(null)
+  const scrollIdleTimer = useRef(null)
+  const msgIndex = useRef(0)
+  const scrollMsgIndex = useRef(0)
+
+  const scrollMessages = [
+    'psst... scroll down, I made stuff',
+    'go on, it gets better down there',
+    'the good stuff is below, trust me',
+    'still here? scroll already!',
+    'I didn\'t build this for nothing',
+    'your scroll wheel is lonely',
+    'there\'s a whole portfolio down there',
+    'gravity called, it says go down',
+    'plot twist: there\'s more below',
+    'my projects won\'t view themselves',
+  ]
+
+  const themeMessages = [
+    'Give the man some creative time',
+    'Dark mode is loading... in my brain',
+    'Under construction, like my sleep schedule',
+    'Patience, young padawan',
+    'The dark side is coming... eventually',
+    'Still picking the perfect shade of black',
+    'Rome wasn\'t themed in a day',
+    'My designer ego needs more time',
+  ]
 
   // ── Intro animation ──────────────────────────────────────────────────
   useEffect(() => {
@@ -37,11 +70,10 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
 
     // 'heroScrolledAway' is set when user scrolls past the hero mid-session.
     // On a genuine page reload the flag should be cleared so the intro plays.
-    // We detect a real reload via the Navigation Timing API — if the page was
-    // reloaded (type === 'reload') or navigated fresh (type === 'navigate'),
-    // clear the stale flag so the intro fires.
+    // Only clear on actual reload — not on React Router navigation back from
+    // project pages (which also mounts Hero but should skip the intro).
     const navEntry = performance.getEntriesByType('navigation')[0]
-    const isReload = navEntry?.type === 'reload' || navEntry?.type === 'navigate'
+    const isReload = navEntry?.type === 'reload'
     if (isReload) sessionStorage.removeItem('heroScrolledAway')
 
     if (sessionStorage.getItem('heroScrolledAway')) {
@@ -58,6 +90,26 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
     window.location.href = 'mailto:cm.g@northeastern.edu'
   }
 
+  const showTooltip = (duration) => {
+    const box = themeRef.current
+    if (box) {
+      const rect = box.getBoundingClientRect()
+      setTooltipPos({ top: rect.top + rect.height / 2, left: rect.right + 12 })
+    }
+    setTooltipMsg(themeMessages[msgIndex.current % themeMessages.length])
+    msgIndex.current++
+    setShowThemeTooltip(true)
+    clearTimeout(tooltipTimer.current)
+    tooltipTimer.current = setTimeout(() => setShowThemeTooltip(false), duration)
+  }
+
+  const handleThemeHover = () => showTooltip(2500)
+
+  const handleThemeClickLocal = () => {
+    showTooltip(3000)
+    if (onThemeClick) onThemeClick()
+  }
+
   // ── Scroll handler ───────────────────────────────────────────────────
   useEffect(() => {
     const getScrollY = () => window.scrollY
@@ -72,6 +124,15 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
       document.documentElement.style.setProperty('--light-y', `${10 + progress * 60}%`)
       document.documentElement.style.setProperty('--scroll-progress', progress)
       setScrollProgress(progress)
+
+      // Hide scroll hint while scrolling, show again with new message after 3s idle
+      setShowScrollHint(false)
+      clearTimeout(scrollIdleTimer.current)
+      scrollIdleTimer.current = setTimeout(() => {
+        setScrollMsg(scrollMessages[scrollMsgIndex.current % scrollMessages.length])
+        scrollMsgIndex.current++
+        setShowScrollHint(true)
+      }, 3000)
 
       if (scrollY > vh * 0.5) sessionStorage.setItem('heroScrolledAway', '1')
 
@@ -148,7 +209,7 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
           </div>
         </div>
 
-        <div className="hero__hireme-box" ref={themeRef} onClick={onThemeClick} style={{ clipPath: 'inset(0 0 100% 0)' }}>
+        <div className="hero__hireme-box" ref={themeRef} onClick={handleThemeClickLocal} onMouseEnter={handleThemeHover} style={{ clipPath: 'inset(0 0 100% 0)' }}>
           <div className="hero__hireme-box-inner">
             <div className="hero__hireme-box-bg" />
             <svg className="hero__theme-icon" viewBox="0 0 24 24" fill="none">
@@ -176,7 +237,19 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
             </div>
           </div>
         </div>
+        <div className={`hero__scroll-hint ${showScrollHint ? '' : 'hero__scroll-hint--hidden'}`}>
+          <span className="hero__scroll-hint-text">{scrollMsg}</span>
+          <svg className="hero__scroll-hint-arrow" width="14" height="18" viewBox="0 0 14 18" fill="none">
+            <path d="M7 0v14M1 9l6 6 6-6" stroke="#000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
       </section>
+      <div
+        className={`hero__theme-tooltip ${showThemeTooltip ? 'hero__theme-tooltip--visible' : ''}`}
+        style={{ top: tooltipPos.top, left: tooltipPos.left }}
+      >
+        {tooltipMsg}
+      </div>
     </>
   )
 }

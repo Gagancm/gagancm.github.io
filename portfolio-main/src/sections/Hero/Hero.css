@@ -442,6 +442,38 @@
   clip-path: inset(0 0% 0 0);
 }
 
+/* ── Theme tooltip (fixed position, right of button) ── */
+.hero__theme-tooltip {
+  position: fixed;
+  transform: translateY(-50%);
+  z-index: calc(var(--z-content) + 2);
+  background: #000;
+  color: var(--color-bg);
+  font-family: 'Covered By Your Grace', cursive;
+  font-size: 15px;
+  white-space: nowrap;
+  padding: 8px 16px;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.35s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.15s ease;
+}
+
+.hero__theme-tooltip--visible {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+.hero__theme-tooltip::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: #000;
+}
+
 .hero__hireme-box-bg {
   position: absolute;
   inset: 0;
@@ -659,6 +691,46 @@
   width: 25px;
   height: 25px;
   pointer-events: none;
+}
+
+/* ── Scroll hint (bottom-right, horizontal row) ── */
+.hero__scroll-hint {
+  position: absolute;
+  right: 24px;
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: calc(var(--z-content) + 3);
+  animation: heroScrollHintFadeIn 0.6s ease 5.2s both;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.hero__scroll-hint--hidden {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.hero__scroll-hint-text {
+  font-family: 'Covered By Your Grace', cursive;
+  font-size: 16px;
+  color: #000;
+  white-space: nowrap;
+}
+
+.hero__scroll-hint-arrow {
+  animation: heroScrollBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes heroScrollHintFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroScrollBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(4px); }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1198,5 +1270,19 @@
   .hero__hire-card:active {
     filter: brightness(0.8);
     transition: filter 0.1s ease;
+  }
+
+  .hero__theme-tooltip {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+
+  .hero__scroll-hint {
+    right: 12px;
+    bottom: 20px;
+  }
+
+  .hero__scroll-hint-text {
+    font-size: 14px;
   }
 }
