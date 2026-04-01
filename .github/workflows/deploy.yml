@@ -102,12 +102,12 @@ jobs:
                 - "traefik.enable=true"
                 # HTTP → HTTPS redirect
                 - "traefik.http.routers.portfolio.entrypoints=http"
-                - "traefik.http.routers.portfolio.rule=Host(`overgeared.me`) && !PathPrefix(`/blogs`) && !PathPrefix(`/ghost`)"
+                - "traefik.http.routers.portfolio.rule=Host(`overgeared.me`) && !PathPrefix(`/blog`) && !PathPrefix(`/ghost`)"
                 - "traefik.http.middlewares.portfolio-https-redirect.redirectscheme.scheme=https"
                 - "traefik.http.routers.portfolio.middlewares=portfolio-https-redirect"
                 # HTTPS
                 - "traefik.http.routers.portfolio-secure.entrypoints=https"
-                - "traefik.http.routers.portfolio-secure.rule=Host(`overgeared.me`) && !PathPrefix(`/blogs`) && !PathPrefix(`/ghost`)"
+                - "traefik.http.routers.portfolio-secure.rule=Host(`overgeared.me`) && !PathPrefix(`/blog`) && !PathPrefix(`/ghost`)"
                 - "traefik.http.routers.portfolio-secure.tls=true"
                 - "traefik.http.routers.portfolio-secure.tls.certresolver=http"
                 - "traefik.http.routers.portfolio-secure.priority=1"
@@ -154,4 +154,4 @@ jobs:
           docker image prune -f
           echo "🎉 Deployment complete!"
           echo "🌐 Portfolio: https://overgeared.me"
-          echo "📝 Blog: https://overgeared.me/blogs"
+          echo "📝 Blog: https://overgeared.me/blog"
