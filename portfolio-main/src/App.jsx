@@ -81,7 +81,7 @@ function App() {
                         location.pathname.startsWith('/other')
 
   const handleBlogClick = useCallback(() => {
-    setWipeTarget({ type: 'external', url: 'https://overgeared.me' })
+    setWipeTarget({ type: 'external', url: 'https://overgeared.me/blog' })
   }, [])
 
   const handleHireMeClick = useCallback(() => {

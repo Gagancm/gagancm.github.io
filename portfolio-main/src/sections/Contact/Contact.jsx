@@ -6,7 +6,7 @@ const LINKS = [
   { num: '02', label: 'LinkedIn', value: 'linkedin.com/in/gagancm', href: 'https://linkedin.com/in/gagancm' },
   { num: '03', label: 'GitHub', value: 'github.com/Gagancm', href: 'https://github.com/Gagancm' },
   { num: '04', label: 'Behance', value: 'behance.net/gagancm', href: 'https://behance.net/gagancm' },
-  { num: '05', label: 'Blog', value: 'overgeared.me', href: 'https://overgeared.me' },
+  { num: '05', label: 'Blog', value: 'overgeared.me/blog', href: 'https://overgeared.me/blog' },
 ]
 
 export default function Contact() {
