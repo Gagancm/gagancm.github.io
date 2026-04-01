@@ -1,16 +1,17 @@
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, lazy, Suspense } from 'react'
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import Hero from './sections/Hero/Hero'
 import About from './sections/About/About'
 import Experience from './sections/Experience/Experience'
 import Projects from './sections/Projects/Projects'
 import Contact from './sections/Contact/Contact'
-import DesignPage from './sections/DesignPage/DesignPage'
 import SideNav from './components/SideNav/SideNav'
 import Cursor from './components/Cursor/Cursor'
 import PageWipe from './components/PageWipe/PageWipe'
 import { ThemeProvider } from './ThemeContext'
 import './App.css'
+
+const DesignPage = lazy(() => import('./sections/DesignPage/DesignPage'))
 
 /* ── Main portfolio page (all sections) ── */
 function HomePage({ onBlogClick, onHireMeClick, onThemeClick, marqueeRef, onCategoryClick }) {
@@ -129,6 +130,19 @@ function App() {
     }
   }, [location.pathname])
 
+  // Disable right-click, drag, and text selection on production
+  useEffect(() => {
+    const prevent = (e) => e.preventDefault()
+    document.addEventListener('contextmenu', prevent)
+    document.addEventListener('dragstart', prevent)
+    document.addEventListener('selectstart', prevent)
+    return () => {
+      document.removeEventListener('contextmenu', prevent)
+      document.removeEventListener('dragstart', prevent)
+      document.removeEventListener('selectstart', prevent)
+    }
+  }, [])
+
   return (
     <ThemeProvider>
       <PageWipe active={!!wipeTarget} onDone={handleWipeDone} />
@@ -147,16 +161,20 @@ function App() {
               />
             } />
             <Route path="/:category" element={
-              <DesignPage
-                onBack={handleDesignBack}
-                onNavigate={handleDesignNavigate}
-              />
+              <Suspense fallback={<div className="page-loader" />}>
+                <DesignPage
+                  onBack={handleDesignBack}
+                  onNavigate={handleDesignNavigate}
+                />
+              </Suspense>
             } />
             <Route path="/:category/:slug" element={
-              <DesignPage
-                onBack={handleDesignBack}
-                onNavigate={handleDesignNavigate}
-              />
+              <Suspense fallback={<div className="page-loader" />}>
+                <DesignPage
+                  onBack={handleDesignBack}
+                  onNavigate={handleDesignNavigate}
+                />
+              </Suspense>
             } />
           </Routes>
         </div>

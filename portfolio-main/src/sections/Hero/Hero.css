@@ -23,7 +23,7 @@
 .hero__bg {
   position: absolute;
   inset: 0;
-  background: url('/public/background.webp') center / cover no-repeat;
+  background: url('/background.webp') center / cover no-repeat;
   transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 

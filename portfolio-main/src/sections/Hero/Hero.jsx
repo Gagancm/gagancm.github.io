@@ -110,15 +110,14 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
     if (onThemeClick) onThemeClick()
   }
 
-  // ── Scroll handler ───────────────────────────────────────────────────
+  // ── Scroll handler (rAF-throttled) ────────────────────────────────────
   useEffect(() => {
-    const getScrollY = () => window.scrollY
+    let rafId = 0
 
-    const onScroll = () => {
-      const scrollY = getScrollY()
+    const onScrollWork = () => {
+      const scrollY = window.scrollY
       const vh = window.innerHeight
       const progress = Math.min(scrollY / vh, 1)
-      console.log('[hero] scroll', { scrollY, vh, progress })
 
       document.documentElement.style.setProperty('--light-x', `${10 + progress * 20}%`)
       document.documentElement.style.setProperty('--light-y', `${10 + progress * 60}%`)
@@ -162,14 +161,20 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
       }
 
       if (charWrapRef.current) charWrapRef.current.style.opacity = 1
+      rafId = 0
+    }
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(onScrollWork)
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
-    onScroll()
+    onScrollWork()
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      if (rafId) cancelAnimationFrame(rafId)
     }
   }, [])
 
@@ -189,7 +194,7 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
         <div className="hero__char-wipe-panel">
           <div ref={heroCharContentRef} className="hero__char-wipe-content">
             <div className={`hero__character-wrap hero-mask-item ${heroReady ? 'hero-reveal' : ''}`} ref={charWrapRef}>
-              <img className="hero__hands" src="/public/hand.webp" alt="" />
+              <img className="hero__hands" src="/hand.webp" alt="" />
             </div>
           </div>
           <div ref={heroBarRef} className="hero__char-wipe-bar" />

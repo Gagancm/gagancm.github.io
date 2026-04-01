@@ -68,32 +68,30 @@ export default function SideNav() {
       setScrollPercent(totalHeight > 0 ? scrollTop / totalHeight : 0)
     }
 
-    // Poll for container changes and attach listeners
+    // Watch for container changes via MutationObserver
     let currentContainer = null
-    let interval
 
     const attachListener = () => {
       const container = getActiveContainer()
-
-      // Container changed — swap listeners
       if (container !== currentContainer) {
         if (currentContainer) currentContainer.removeEventListener('scroll', update)
         currentContainer = container
         if (currentContainer) currentContainer.addEventListener('scroll', update, { passive: true })
-        update() // immediate sync
+        update()
       }
     }
 
+    const observer = new MutationObserver(attachListener)
+    observer.observe(document.body, { childList: true, subtree: true })
+
     window.addEventListener('scroll', update, { passive: true })
-    // Check for overlay containers appearing/disappearing
-    interval = setInterval(attachListener, 200)
     attachListener()
     update()
 
     return () => {
       window.removeEventListener('scroll', update)
       if (currentContainer) currentContainer.removeEventListener('scroll', update)
-      clearInterval(interval)
+      observer.disconnect()
     }
   }, [getScrollInfo])
 
