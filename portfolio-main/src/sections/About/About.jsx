@@ -220,7 +220,7 @@ export default function About() {
       {/* Character overlays column 1 */}
       <div className="about__character" aria-hidden="true">
         <div className="about__character-inner">
-          <img src="/about-character.png" alt="" className="about__character__img" />
+          <img src="/about-character.webp" alt="" className="about__character__img" />
         </div>
       </div>
 

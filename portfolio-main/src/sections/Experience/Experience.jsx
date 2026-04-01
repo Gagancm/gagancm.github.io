@@ -291,7 +291,7 @@ export default function Experience() {
               );
             })}
           </div>
-          <img src="/faces/face.png" alt="" className="experience__face-img" />
+          <img src="/faces/face.webp" alt="" className="experience__face-img" />
         </div>
       </div>
       <div className="experience__divider" />

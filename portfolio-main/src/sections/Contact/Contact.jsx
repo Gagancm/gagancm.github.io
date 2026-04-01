@@ -30,7 +30,7 @@ export default function Contact() {
   return (
     <section className="contact" id="contact" aria-label="Contact" ref={sectionRef}>
       <div className={`contact__face contact__wipe-lr contact__delay-face ${r}`} aria-hidden="true">
-        <img src="/faces/broken face.png" alt="" className="contact__face-img" />
+        <img src="/faces/broken face.webp" alt="" className="contact__face-img" />
       </div>
       <div className="contact__layout">
         {/* Left side — big CTA */}

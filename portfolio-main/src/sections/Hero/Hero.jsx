@@ -189,7 +189,7 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
         <div className="hero__char-wipe-panel">
           <div ref={heroCharContentRef} className="hero__char-wipe-content">
             <div className={`hero__character-wrap hero-mask-item ${heroReady ? 'hero-reveal' : ''}`} ref={charWrapRef}>
-              <img className="hero__hands" src="/public/hand.png" alt="" />
+              <img className="hero__hands" src="/public/hand.webp" alt="" />
             </div>
           </div>
           <div ref={heroBarRef} className="hero__char-wipe-bar" />
