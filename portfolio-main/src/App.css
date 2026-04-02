@@ -2,6 +2,7 @@
 .app {
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   position: relative;
   -webkit-user-select: none;
   user-select: none;
@@ -16,7 +17,49 @@
 .page-loader {
   width: 100%;
   height: 100vh;
+  height: 100svh;
   background: var(--color-bg, #F40C3F);
+}
+
+/* ── Mobile experience banner ── */
+.mobile-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  animation: mobileBannerIn 0.5s ease both;
+  cursor: pointer;
+}
+
+.mobile-banner__inner {
+  text-align: center;
+  padding: 32px 24px;
+  max-width: 320px;
+}
+
+.mobile-banner__text {
+  font-family: 'Covered By Your Grace', cursive;
+  font-size: 22px;
+  color: #F40C3F;
+  line-height: 1.4;
+  margin: 0 0 20px 0;
+}
+
+.mobile-banner__dismiss {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@keyframes mobileBannerIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* Inner content area respects 14.667px frame on left/right */
@@ -44,6 +87,7 @@
 .snap-section {
   width: 100%;
   height: 100vh;
+  height: 100svh;
   box-sizing: border-box;
 }
 
@@ -115,6 +159,7 @@
 .snap-section--experience {
   height: auto;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--color-bg, #F40C3F);
   position: relative;
   z-index: 2;
@@ -123,6 +168,7 @@
 .snap-section--projects {
   height: auto;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--color-bg, #F40C3F);
   position: relative;
 }
@@ -130,6 +176,7 @@
 .snap-section--contact {
   height: auto;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--color-bg, #F40C3F);
   position: relative;
 }
@@ -152,6 +199,7 @@
   right: 0;
   top: 0;
   height: 100vh;
+  height: 100svh;
   background: #000;
   z-index: 9999;
   pointer-events: none;
@@ -246,6 +294,7 @@
   .snap-section {
     height: auto;
     min-height: 100vh;
+    min-height: 100svh;
   }
 
   .snap-section--about {

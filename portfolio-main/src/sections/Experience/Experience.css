@@ -4,6 +4,7 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   height: auto;
   padding: 6rem 2rem calc(20vh + 30vh);
   background: var(--color-bg, #F40C3F);

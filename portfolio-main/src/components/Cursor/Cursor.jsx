@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import './Cursor.css'
 
 export default function Cursor({ heroReady }) {
+  const isTouch = typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches
   const dotRef = useRef(null)
   const entered = useRef(false)
   const mousePos = useRef({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
@@ -10,6 +11,7 @@ export default function Cursor({ heroReady }) {
   const rafRef = useRef(null)
 
   useEffect(() => {
+    if (isTouch) return
     const onMouseMove = (e) => {
       mousePos.current.x = e.clientX
       mousePos.current.y = e.clientY
@@ -57,10 +59,11 @@ export default function Cursor({ heroReady }) {
   }, [])
 
   useEffect(() => {
-    if (!heroReady || entered.current) return
+    if (isTouch || !heroReady || entered.current) return
     if (dotRef.current) dotRef.current.style.opacity = '1'
     entered.current = true
   }, [heroReady])
 
+  if (isTouch) return null
   return <div ref={dotRef} className="cursor-dot" style={{ opacity: 0 }} />
 }

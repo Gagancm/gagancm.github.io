@@ -38,11 +38,20 @@ export const project = defineType({
     }),
     defineField({
       name: 'category',
-      title: 'Category',
+      title: 'Category (Legacy)',
       type: 'reference',
       to: [{ type: 'category' }],
       group: 'info',
-      validation: (rule) => rule.required(),
+      hidden: true,
+    }),
+    defineField({
+      name: 'categories',
+      title: 'Categories',
+      type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'category' }] }],
+      group: 'info',
+      validation: (rule) => rule.required().min(1),
+      description: 'Assign to one or more categories (Design, Development, Other)',
     }),
     defineField({
       name: 'subcategory',

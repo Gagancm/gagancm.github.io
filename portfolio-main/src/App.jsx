@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, lazy, Suspense } from 'react'
+import { useState, useCallback, useRef, useEffect, lazy, Suspense, useMemo } from 'react'
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import Hero from './sections/Hero/Hero'
 import About from './sections/About/About'
@@ -8,6 +8,7 @@ import Contact from './sections/Contact/Contact'
 import SideNav from './components/SideNav/SideNav'
 import Cursor from './components/Cursor/Cursor'
 import PageWipe from './components/PageWipe/PageWipe'
+import { MotionConfig } from 'framer-motion'
 import { ThemeProvider } from './ThemeContext'
 import './App.css'
 
@@ -73,6 +74,8 @@ function App() {
   const marqueeRef = useRef(null)
   const [wipeTarget, setWipeTarget] = useState(null)
   const [returningHome, setReturningHome] = useState(false)
+  const [showMobileBanner, setShowMobileBanner] = useState(false)
+  const isTouchDevice = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches, [])
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -82,6 +85,7 @@ function App() {
                         location.pathname.startsWith('/other')
 
   const handleBlogClick = useCallback(() => {
+    sessionStorage.removeItem('heroScrolledAway')
     setWipeTarget({ type: 'external', url: 'https://overgeared.me/blog' })
   }, [])
 
@@ -130,6 +134,14 @@ function App() {
     }
   }, [location.pathname])
 
+  // Show mobile experience banner once per session
+  useEffect(() => {
+    if (isTouchDevice && !sessionStorage.getItem('mobileBannerDismissed')) {
+      const timer = setTimeout(() => setShowMobileBanner(true), 1500)
+      return () => clearTimeout(timer)
+    }
+  }, [isTouchDevice])
+
   // Disable right-click, drag, and text selection on production
   useEffect(() => {
     const prevent = (e) => e.preventDefault()
@@ -144,8 +156,17 @@ function App() {
   }, [])
 
   return (
+    <MotionConfig reducedMotion="user">
     <ThemeProvider>
       <PageWipe active={!!wipeTarget} onDone={handleWipeDone} />
+      {showMobileBanner && (
+        <div className="mobile-banner" onClick={() => { setShowMobileBanner(false); sessionStorage.setItem('mobileBannerDismissed', '1') }}>
+          <div className="mobile-banner__inner">
+            <p className="mobile-banner__text">For the best experience, grab a laptop and put on some headphones</p>
+            <span className="mobile-banner__dismiss">tap to dismiss</span>
+          </div>
+        </div>
+      )}
       <div className="app">
         <Cursor heroReady={true} />
         <SideNav />
@@ -180,6 +201,7 @@ function App() {
         </div>
       </div>
     </ThemeProvider>
+    </MotionConfig>
   )
 }
 

@@ -6,6 +6,7 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   height: auto;
   background: var(--color-bg, #F40C3F);
   display: flex;

@@ -94,7 +94,7 @@ export const QUERY_CATEGORIES = `
 
 /** Fetch all projects in a category (for grid page) */
 export const queryProjectsByCategory = (categoryId) => `
-  *[_type == "project" && category->id == "${categoryId}"] | order(order asc) {
+  *[_type == "project" && (category->id == "${categoryId}" || count(categories[_ref in *[_type == "category" && id == "${categoryId}"]._id]) > 0)] | order(order asc) {
     _id,
     num,
     title,
@@ -123,6 +123,7 @@ export const queryProjectBySlug = (slug) => `
     title,
     "slug": slug.current,
     "categoryId": category->id,
+    "categoryIds": categories[]->id,
     subcategory,
     year,
     tags,
