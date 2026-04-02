@@ -69,12 +69,13 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
     }
 
     // 'heroScrolledAway' is set when user scrolls past the hero mid-session.
-    // On a genuine page reload the flag should be cleared so the intro plays.
-    // Only clear on actual reload — not on React Router navigation back from
-    // project pages (which also mounts Hero but should skip the intro).
+    // Clear on reload or back/forward (returning from external page like /blog).
+    // Keep it only for React Router navigation (e.g. back from /design).
     const navEntry = performance.getEntriesByType('navigation')[0]
-    const isReload = navEntry?.type === 'reload'
-    if (isReload) sessionStorage.removeItem('heroScrolledAway')
+    const navType = navEntry?.type
+    if (navType === 'reload' || navType === 'back_forward') {
+      sessionStorage.removeItem('heroScrolledAway')
+    }
 
     if (sessionStorage.getItem('heroScrolledAway')) {
       skipHeroIntro(refs)
@@ -83,6 +84,18 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
       runHeroIntro(refs)
     }
     // No cleanup needed — heroIntro.js owns its own timers and is side-effect free
+  }, [])
+
+  // Handle bfcache restoration (e.g. browser back from blog)
+  useEffect(() => {
+    const onPageShow = (e) => {
+      if (e.persisted) {
+        sessionStorage.removeItem('heroScrolledAway')
+        window.scrollTo(0, 0)
+      }
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
   }, [])
 
   const handleEmailQrClick = (e) => {

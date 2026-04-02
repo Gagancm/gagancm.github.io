@@ -296,8 +296,8 @@ export default function DesignPage({ onBack, onNavigate }) {
   const next = NEXT_CATEGORY[category]
 
   // Fetch category config + projects from Sanity
-  const { category: config, loading: configLoading } = useCategory(category)
-  const { projects, loading: projectsLoading } = useProjects(category)
+  const { category: config, loading: configLoading, error: configError } = useCategory(category)
+  const { projects, loading: projectsLoading, error: projectsError } = useProjects(category)
 
   // Fetch single project when slug is present (detail view)
   const { project: detailProject, loading: detailLoading } = useProject(slug)
@@ -403,6 +403,25 @@ export default function DesignPage({ onBack, onNavigate }) {
     navigate(`/${category}`)
   }
 
+  // Error state — show message if data failed to load
+  if ((configError || projectsError) && !configLoading && !projectsLoading) {
+    return (
+      <div className="dpage">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'var(--color-bg)', flexDirection: 'column', gap: '16px' }}>
+          <p style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '18px', color: '#000', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+            Failed to load projects
+          </p>
+          <button onClick={() => window.location.reload()} style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '14px', padding: '8px 24px', background: '#000', color: 'var(--color-bg)', border: 'none', cursor: 'pointer', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+            Retry
+          </button>
+          <button onClick={onBack} style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '14px', padding: '8px 24px', background: 'transparent', color: '#000', border: '1px solid #000', cursor: 'pointer', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+            Go Back
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   // Loading state — show loader whenever core data isn't ready
   const isLoading = configLoading || projectsLoading || (slug && detailLoading && !selectedProject)
   if (isLoading) {
@@ -482,13 +501,11 @@ export default function DesignPage({ onBack, onNavigate }) {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ delay: 0.1 + i * 0.06, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => handleProjectClick(project)}>
+                {project.coverUrl && (
                 <div className="dpage__card-image">
-                  {project.coverUrl ? (
-                    <img src={project.coverUrl} alt={project.title} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  ) : (
-                    <span className="dpage__card-image-label">Preview Coming Soon</span>
-                  )}
+                  <img src={project.coverUrl} alt={project.title} loading="lazy" />
                 </div>
+              )}
                 <div className="dpage__card-info">
                   <div className="dpage__card-top">
                     <span className="dpage__card-num">{project.num}</span>
@@ -513,11 +530,20 @@ export default function DesignPage({ onBack, onNavigate }) {
           </div>
 
           {/* Footer */}
-          <div className="dpage__footer">
-            <span className="dpage__footer-text">
-              {filtered.length} of {projects.length} projects shown
-            </span>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`footer-${filterKey}-${filtered.length}`}
+              className="dpage__footer"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ delay: 0.1 + filtered.length * 0.06, duration: 0.3 }}
+            >
+              <span className="dpage__footer-text">
+                {filtered.length} of {projects.length} projects shown
+              </span>
+            </motion.div>
+          </AnimatePresence>
         </div>
         <div ref={curtainRef} className="dpage__curtain" />
       </div>

@@ -6,6 +6,7 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   height: auto;
   background: var(--color-bg, #F40C3F);
   display: flex;
@@ -14,7 +15,7 @@
   box-sizing: border-box;
 }
 
-/* ── Broken face — centered background ── */
+/* ── Broken face — centered background with floating pieces ── */
 .contact__face {
   position: absolute;
   top: 50%;
@@ -22,12 +23,55 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 2;
+  width: clamp(280px, 30vw, 480px);
 }
 
 .contact__face-img {
-  width: clamp(280px, 30vw, 480px);
+  width: 100%;
   height: auto;
   object-fit: contain;
+}
+
+.contact__piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.contact__piece--top {
+  animation: pieceFloatTop 4.5s ease-in-out infinite;
+}
+
+.contact__piece--left {
+  animation: pieceFloatLeft 5s ease-in-out infinite;
+}
+
+.contact__piece--right1 {
+  animation: pieceFloatRight1 4s ease-in-out infinite;
+}
+
+.contact__piece--right2 {
+  animation: pieceFloatRight2 6s ease-in-out infinite;
+}
+
+@keyframes pieceFloatTop {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(2px, -14px) rotate(1.5deg); }
+}
+
+@keyframes pieceFloatLeft {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(-8px, -12px) rotate(-2deg); }
+}
+
+@keyframes pieceFloatRight1 {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(6px, -10px) rotate(2deg); }
+}
+
+@keyframes pieceFloatRight2 {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(5px, -15px) rotate(-1.5deg); }
 }
 
 /* ── Two-column layout ── */

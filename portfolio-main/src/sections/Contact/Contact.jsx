@@ -30,7 +30,11 @@ export default function Contact() {
   return (
     <section className="contact" id="contact" aria-label="Contact" ref={sectionRef}>
       <div className={`contact__face contact__wipe-lr contact__delay-face ${r}`} aria-hidden="true">
-        <img src="/faces/broken face.webp" alt="" className="contact__face-img" />
+        <img src="/faces/broken face bottom.webp" alt="" className="contact__face-img" />
+        <img src="/faces/broken face top.webp" alt="" className="contact__face-img contact__piece contact__piece--top" />
+        <img src="/faces/left piece.webp" alt="" className="contact__face-img contact__piece contact__piece--left" />
+        <img src="/faces/right piece 1.webp" alt="" className="contact__face-img contact__piece contact__piece--right1" />
+        <img src="/faces/right piece 2.webp" alt="" className="contact__face-img contact__piece contact__piece--right2" />
       </div>
       <div className="contact__layout">
         {/* Left side — big CTA */}

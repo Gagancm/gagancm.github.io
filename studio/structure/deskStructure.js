@@ -22,7 +22,8 @@ export const deskStructure = (S) =>
         .child(
           S.documentList()
             .title('Design Projects')
-            .filter('_type == "project" && category->id == "design"')
+            .schemaType('project')
+            .filter('_type == "project" && (category->id == "design" || count(categories[_ref in *[_type == "category" && id == "design"]._id]) > 0)')
             .defaultOrdering([{ field: 'order', direction: 'asc' }])
         ),
 
@@ -33,7 +34,8 @@ export const deskStructure = (S) =>
         .child(
           S.documentList()
             .title('Development Projects')
-            .filter('_type == "project" && category->id == "development"')
+            .schemaType('project')
+            .filter('_type == "project" && (category->id == "development" || count(categories[_ref in *[_type == "category" && id == "development"]._id]) > 0)')
             .defaultOrdering([{ field: 'order', direction: 'asc' }])
         ),
 
@@ -44,7 +46,8 @@ export const deskStructure = (S) =>
         .child(
           S.documentList()
             .title('Other Projects')
-            .filter('_type == "project" && category->id == "other"')
+            .schemaType('project')
+            .filter('_type == "project" && (category->id == "other" || count(categories[_ref in *[_type == "category" && id == "other"]._id]) > 0)')
             .defaultOrdering([{ field: 'order', direction: 'asc' }])
         ),
 
