@@ -1,3 +1,25 @@
+/* ── Confetti burst ── */
+.experience__confetti {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 1;
+}
+
+@keyframes confettiBurst {
+  0% {
+    transform: translate(-50%, -50%) translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.3);
+    opacity: 0;
+  }
+}
+
 /* ----- Experience section ----- */
 
 .experience {

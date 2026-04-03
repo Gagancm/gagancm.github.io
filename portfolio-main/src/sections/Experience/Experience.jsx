@@ -3,6 +3,36 @@ import { motion } from 'framer-motion'
 import { lockScroll, unlockScroll, forceUnlock } from '../../lib/scrollManager'
 import './Experience.css'
 
+/* ── Confetti burst ── */
+const CONFETTI_COLORS = ['#000', '#F40C3F', '#222', '#ff3355', '#111', '#cc0033']
+
+function spawnConfetti(cx, cy) {
+  const count = 18 + Math.floor(Math.random() * 10)
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('span')
+    piece.className = 'experience__confetti'
+
+    const w = 6 + Math.random() * 10
+    const h = w * (1.5 + Math.random() * 2)
+    const color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]
+    const angle = Math.random() * Math.PI * 2
+    const dist = 80 + Math.random() * 160
+    const dx = Math.cos(angle) * dist
+    const dy = Math.sin(angle) * dist + 40 // bias downward
+    const rot = Math.random() * 720 - 360
+    const dur = 0.8 + Math.random() * 0.6
+
+    piece.style.cssText = `
+      left:${cx}px;top:${cy}px;width:${w}px;height:${h}px;
+      background:${color};border-radius:${Math.random() > 0.5 ? '1px' : '50%/30%'};
+      --dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;
+      animation:confettiBurst ${dur}s ease-out forwards;
+    `
+    document.body.appendChild(piece)
+    setTimeout(() => piece.remove(), dur * 1000)
+  }
+}
+
 const EXPERIENCES = [
   {
     role: 'Software Development Intern',
@@ -148,6 +178,7 @@ export default function Experience() {
   const manualRef = useRef(false)
   const manualTimerRef = useRef(null)
   const groupRefs = useRef(GROUPED.map(() => null))
+  const confettiTriggered = useRef({})
 
   // Detail panel state
   const [selected, setSelected] = useState(null)
@@ -183,6 +214,15 @@ export default function Experience() {
           if (top < threshold && !next[i]) {
             next[i] = true
             changed = true
+            // Fire confetti in the right-side space
+            if (!confettiTriggered.current[i]) {
+              confettiTriggered.current[i] = true
+              const rect = el.getBoundingClientRect()
+              const rightSpace = window.innerWidth - rect.right
+              const cx = rect.right + rightSpace * 0.4
+              const cy = rect.top + rect.height / 2
+              setTimeout(() => spawnConfetti(cx, cy), 500)
+            }
           }
         }
         return changed ? next : prev

@@ -1,5 +1,43 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import './About.css'
+
+/* ── Star particle burst on hover ── */
+const STAR_OUTLINE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.2H22l-6 4.8 2.4 7.2L12 16.4l-6.4 4.8 2.4-7.2-6-4.8h7.6z"/></svg>`
+const STAR_FILLED = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.8 2.4 7.2L12 16.4l-6.4 4.8 2.4-7.2-6-4.8h7.6z"/></svg>`
+const STAR_4PT = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg>`
+const STAR_4PT_OUTLINE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg>`
+
+const STAR_VARIANTS = [STAR_OUTLINE, STAR_FILLED, STAR_4PT, STAR_4PT_OUTLINE]
+
+function spawnStarsAt(cx, cy) {
+  const count = 10 + Math.floor(Math.random() * 6)
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement('span')
+    star.innerHTML = STAR_VARIANTS[Math.floor(Math.random() * STAR_VARIANTS.length)]
+    star.className = 'about__star-particle'
+
+    const size = 22 + Math.random() * 30
+    const angle = Math.random() * Math.PI * 2
+    const dist = 60 + Math.random() * 120
+    const dx = Math.cos(angle) * dist
+    const dy = Math.sin(angle) * dist
+    const rot = Math.random() * 540 - 270
+    const dur = 0.6 + Math.random() * 0.5
+
+    star.style.cssText = `
+      left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;
+      --dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;
+      animation:starBurst ${dur}s ease-out forwards;
+    `
+    document.body.appendChild(star)
+    setTimeout(() => star.remove(), dur * 1000)
+  }
+}
+
+function spawnStars(e) {
+  const rect = e.currentTarget.getBoundingClientRect()
+  spawnStarsAt(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2)
+}
 
 const TOOLS_DEV = [
   { name: 'React',      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
@@ -166,7 +204,9 @@ function DetailContent({ card }) {
 
 function AboutRow({ card }) {
   const ref = useRef(null)
+  const titleRef = useRef(null)
   const [revealed, setRevealed] = useState(false)
+  const hasTriggered = useRef(false)
 
   useEffect(() => {
     const el = ref.current
@@ -180,6 +220,18 @@ function AboutRow({ card }) {
     obs.observe(el)
     return () => obs.disconnect()
   }, [])
+
+  // Spawn stars when wipe reveal triggers
+  useEffect(() => {
+    if (revealed && !hasTriggered.current && titleRef.current) {
+      hasTriggered.current = true
+      // Delay to match wipe animation midpoint
+      setTimeout(() => {
+        const rect = titleRef.current.getBoundingClientRect()
+        spawnStarsAt(rect.left + rect.width / 2, rect.top + rect.height / 2)
+      }, 400)
+    }
+  }, [revealed])
 
   const detailCell = (
     <div className={`about__cell about__cell--detail ${revealed ? 'about__cell--revealed' : ''}`} key="detail">
@@ -195,7 +247,7 @@ function AboutRow({ card }) {
   const infoCell = (
     <div className="about__cell about__cell--info" key="info">
       <span className="about__cell-num">{card.num}</span>
-      <span className="about__cell-title">{card.title}</span>
+      <span className="about__cell-title" ref={titleRef} onMouseEnter={spawnStars}>{card.title}</span>
       <span className="about__cell-cat">{card.category}</span>
       <span className="about__cell-brief">{card.brief}</span>
     </div>
