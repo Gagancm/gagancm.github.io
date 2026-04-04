@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import './Cursor.css'
 
 export default function Cursor({ heroReady }) {
-  const isTouch = typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches
+  const isTouch = typeof matchMedia !== 'undefined' &&
+    (matchMedia('(any-pointer: coarse)').matches || 'ontouchstart' in window)
   const dotRef = useRef(null)
   const entered = useRef(false)
   const mousePos = useRef({ x: window.innerWidth / 2, y: window.innerHeight / 2 })

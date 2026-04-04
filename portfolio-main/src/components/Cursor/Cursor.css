@@ -25,7 +25,7 @@
 }
 
 /* Disable custom cursor visuals on touch / coarse pointer devices */
-@media (hover: none) and (pointer: coarse) {
+@media (any-pointer: coarse) {
   .cursor-dot,
   .cursor-glow {
     display: none;

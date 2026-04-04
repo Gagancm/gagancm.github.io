@@ -75,7 +75,7 @@ function App() {
   const [wipeTarget, setWipeTarget] = useState(null)
   const [returningHome, setReturningHome] = useState(false)
   const [showMobileBanner, setShowMobileBanner] = useState(false)
-  const isTouchDevice = useMemo(() => typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches, [])
+  const isTouchDevice = useMemo(() => typeof matchMedia !== 'undefined' && (matchMedia('(any-pointer: coarse)').matches || 'ontouchstart' in window), [])
   const navigate = useNavigate()
   const location = useLocation()
 
