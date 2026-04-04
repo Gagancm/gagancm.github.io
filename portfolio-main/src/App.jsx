@@ -39,7 +39,7 @@ function HomePage({ onBlogClick, onHireMeClick, onThemeClick, marqueeRef, onCate
         </div>
         <div className="scroll-spacer scroll-spacer--no-top-border">
           <h2 className="about-header__title">About</h2>
-          <p className="about-header__subtitle">Who I Am & What I Do</p>
+          <p className="about-header__subtitle">Who I Am &amp; What I Do</p>
         </div>
         <div className="snap-section snap-section--about">
           <About />
