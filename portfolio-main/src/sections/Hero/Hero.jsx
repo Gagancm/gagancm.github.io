@@ -2,6 +2,72 @@ import { useEffect, useRef, useState } from 'react'
 import { runHeroIntro, skipHeroIntro } from '../../lib/heroIntro'
 import './Hero.css'
 
+/* ── Letter shuffle animation (wodniack.dev style) ── */
+const SHUFFLE_INTERVAL = 4000
+const ANIM_DURATION = 800
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+
+function shuffleLetter(letter) {
+  if (letter.dataset.animating === 'true') return
+
+  const inner = letter.querySelector('.hero__letter-inner')
+  if (!inner) return
+
+  letter.dataset.animating = 'true'
+
+  const dir = Math.random() > 0.5 ? -1 : 1
+  const h = letter.offsetHeight
+
+  // Create incoming letter — same text, positioned off-screen
+  const clone = document.createElement('span')
+  clone.className = 'hero__letter-inner'
+  clone.textContent = inner.textContent
+  clone.style.position = 'absolute'
+  clone.style.left = '0'
+  clone.style.top = '0'
+  clone.style.transform = `translateY(${-dir * h}px)`
+  letter.appendChild(clone)
+
+  // Force browser to register clone's initial position
+  void letter.offsetHeight
+
+  // Start transition — both move in the same direction
+  const t = `transform ${ANIM_DURATION}ms ${EASE}`
+  inner.style.transition = t
+  clone.style.transition = t
+  inner.style.transform = `translateY(${dir * h}px)`
+  clone.style.transform = 'translateY(0)'
+
+  // Cleanup: REPLACE old inner with clone (don't try to reset transforms)
+  let cleaned = false
+  function cleanup() {
+    if (cleaned) return
+    cleaned = true
+    // Remove old inner (it's off-screen)
+    if (inner.parentNode) inner.remove()
+    // Promote clone to be the new permanent inner
+    clone.style.position = ''
+    clone.style.left = ''
+    clone.style.top = ''
+    clone.style.transition = 'none'
+    clone.style.transform = ''
+    letter.dataset.animating = 'false'
+  }
+
+  // Primary: transition finishes naturally
+  clone.addEventListener('transitionend', cleanup, { once: true })
+  // Safety net: if transitionend doesn't fire
+  setTimeout(cleanup, ANIM_DURATION + 200)
+}
+
+function startLetterShuffle(allLetters, intervalRef) {
+  if (!allLetters.length) return
+  intervalRef.current = setInterval(() => {
+    const idx = Math.floor(Math.random() * allLetters.length)
+    shuffleLetter(allLetters[idx])
+  }, SHUFFLE_INTERVAL)
+}
+
 export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeClick, marqueeRef }) {
   const charWrapRef    = useRef(null)
   const heroBarRef     = useRef(null)
@@ -16,7 +82,6 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
   const nameRef        = useRef(null)
   const introCompleteRef = useRef(false)
 
-  const [scrollProgress, setScrollProgress] = useState(0)
   const [showThemeTooltip, setShowThemeTooltip] = useState(false)
   const [tooltipMsg, setTooltipMsg] = useState('')
   const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 })
@@ -86,6 +151,29 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
     // No cleanup needed — heroIntro.js owns its own timers and is side-effect free
   }, [])
 
+  // ── Letter shuffle (starts after intro) ──────────────────────────────
+  useEffect(() => {
+    const shuffleInterval = { current: null }
+
+    const checkReady = setInterval(() => {
+      if (introCompleteRef.current) {
+        clearInterval(checkReady)
+
+        // Combine all letters into one pool — only one animates at a time
+        const allLetters = [
+          ...(creativeRef.current?.querySelectorAll('.hero__letter') || []),
+          ...(developerRef.current?.querySelectorAll('.hero__letter') || []),
+        ]
+        startLetterShuffle(allLetters, shuffleInterval)
+      }
+    }, 200)
+
+    return () => {
+      clearInterval(checkReady)
+      if (shuffleInterval.current) clearInterval(shuffleInterval.current)
+    }
+  }, [])
+
   // Handle bfcache restoration (e.g. browser back from blog)
   useEffect(() => {
     const onPageShow = (e) => {
@@ -135,7 +223,6 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
       document.documentElement.style.setProperty('--light-x', `${10 + progress * 20}%`)
       document.documentElement.style.setProperty('--light-y', `${10 + progress * 60}%`)
       document.documentElement.style.setProperty('--scroll-progress', progress)
-      setScrollProgress(progress)
 
       // Hide scroll hint while scrolling, show again with new message after 3s idle
       setShowScrollHint(false)
@@ -199,9 +286,17 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
         </div>
 
         <div className="hero__logo">
-          <div ref={creativeRef} className="hero__logo-creative" style={{ clipPath: 'inset(100% 0 0 0)' }}>CREATIVE</div>
+          <div ref={creativeRef} className="hero__logo-creative" style={{ clipPath: 'inset(100% 0 0 0)' }}>
+            {'CREATIVE'.split('').map((ch, i) => (
+              <span key={i} className="hero__letter"><span className="hero__letter-inner">{ch}</span></span>
+            ))}
+          </div>
           <div ref={starRef} className="hero__logo-star" style={{ clipPath: 'inset(100% 0 0 0)' }}>✦</div>
-          <div ref={developerRef} className="hero__logo-developer" style={{ clipPath: 'inset(100% 0 0 0)' }}>DEVELOPER</div>
+          <div ref={developerRef} className="hero__logo-developer" style={{ clipPath: 'inset(100% 0 0 0)' }}>
+            {'DEVELOPER'.split('').map((ch, i) => (
+              <span key={i} className="hero__letter"><span className="hero__letter-inner">{ch}</span></span>
+            ))}
+          </div>
         </div>
 
         <div className="hero__char-wipe-panel">

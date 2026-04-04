@@ -209,13 +209,23 @@
   font-size: clamp(72px, 11vw, 190px);
   font-family: var(--font-condensed);
   font-weight: 900;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.1;
   letter-spacing: -0.01em;
   color: #000;
   white-space: nowrap;
-  /* Extra padding so clip-path doesn't cut overflowing glyphs */
   padding: 0.1em 0.15em;
+}
+
+/* ── Letter shuffle spans ── */
+.hero__letter {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero__letter-inner {
+  display: block;
 }
 
 /* CREATIVE */
