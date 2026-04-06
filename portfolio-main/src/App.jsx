@@ -8,6 +8,7 @@ import Contact from './sections/Contact/Contact'
 import SideNav from './components/SideNav/SideNav'
 import Cursor from './components/Cursor/Cursor'
 import PageWipe from './components/PageWipe/PageWipe'
+import ChatPanel from './components/ChatBot/ChatBot'
 import { MotionConfig } from 'framer-motion'
 import { ThemeProvider } from './ThemeContext'
 import './App.css'
@@ -15,11 +16,11 @@ import './App.css'
 const DesignPage = lazy(() => import('./sections/DesignPage/DesignPage'))
 
 /* ── Main portfolio page (all sections) ── */
-function HomePage({ onBlogClick, onHireMeClick, onThemeClick, marqueeRef, onCategoryClick }) {
+function HomePage({ onBlogClick, onHireMeClick, onThemeClick, marqueeRef, onCategoryClick, chatBtnRef, onChatClick }) {
   return (
     <>
       <div className="hero-marquee-wrap">
-        <div className="snap-section">
+        <div className="snap-section" style={{ position: 'relative' }}>
           <Hero
             heroReady={true}
             onBlogClick={onBlogClick}
@@ -27,6 +28,13 @@ function HomePage({ onBlogClick, onHireMeClick, onThemeClick, marqueeRef, onCate
             onThemeClick={onThemeClick}
             marqueeRef={marqueeRef}
           />
+          <div className="hero__chat-box" ref={chatBtnRef} onClick={onChatClick}>
+            <div className="hero__chat-box-inner">
+              <div className="hero__chat-box-bg" />
+              <span className="hero__chat-box-text">CHAT</span>
+              <span className="hero__chat-box-text-inverted">CHAT</span>
+            </div>
+          </div>
         </div>
         <div ref={marqueeRef} className="hero__marquee-strip" onClick={() => {
           const track = document.querySelector('.hero__marquee-track')
@@ -72,9 +80,11 @@ function HomePage({ onBlogClick, onHireMeClick, onThemeClick, marqueeRef, onCate
 
 function App() {
   const marqueeRef = useRef(null)
+  const chatBtnRef = useRef(null)
   const [wipeTarget, setWipeTarget] = useState(null)
   const [returningHome, setReturningHome] = useState(false)
   const [showMobileBanner, setShowMobileBanner] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
   const isTouchDevice = useMemo(() => typeof matchMedia !== 'undefined' && (matchMedia('(any-pointer: coarse)').matches || 'ontouchstart' in window), [])
   const navigate = useNavigate()
   const location = useLocation()
@@ -94,6 +104,7 @@ function App() {
   }, [])
 
   const handleThemeClick = useCallback(() => {}, [])
+  const handleChatToggle = useCallback(() => setChatOpen(prev => !prev), [])
 
   const handleWipeDone = useCallback(() => {
     if (!wipeTarget) return
@@ -159,6 +170,7 @@ function App() {
     <MotionConfig reducedMotion="user">
     <ThemeProvider>
       <PageWipe active={!!wipeTarget} onDone={handleWipeDone} />
+      <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} btnRef={chatBtnRef} />
       {showMobileBanner && (
         <div className="mobile-banner" onClick={() => { setShowMobileBanner(false); sessionStorage.setItem('mobileBannerDismissed', '1') }}>
           <div className="mobile-banner__inner">
@@ -179,6 +191,8 @@ function App() {
                 onThemeClick={handleThemeClick}
                 marqueeRef={marqueeRef}
                 onCategoryClick={handleCategoryClick}
+                chatBtnRef={chatBtnRef}
+                onChatClick={handleChatToggle}
               />
             } />
             <Route path="/:category" element={

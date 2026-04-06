@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, memo } from 'react'
 import { runHeroIntro, skipHeroIntro } from '../../lib/heroIntro'
 import './Hero.css'
 
@@ -68,7 +68,7 @@ function startLetterShuffle(allLetters, intervalRef) {
   }, SHUFFLE_INTERVAL)
 }
 
-export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeClick, marqueeRef }) {
+const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeClick, marqueeRef }) {
   const charWrapRef    = useRef(null)
   const heroBarRef     = useRef(null)
   const heroCharContentRef = useRef(null)
@@ -246,7 +246,7 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
           blog:      blogRef.current,
           theme:     themeRef.current,
           hire:      hireRef.current,
-          creative:  creativeRef.current,
+              creative:  creativeRef.current,
           star:      starRef.current,
           developer: developerRef.current,
           name:      nameRef.current,
@@ -356,6 +356,7 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
             <path d="M7 0v14M1 9l6 6 6-6" stroke="#000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
+
       </section>
       <div
         className={`hero__theme-tooltip ${showThemeTooltip ? 'hero__theme-tooltip--visible' : ''}`}
@@ -365,4 +366,6 @@ export default function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeCli
       </div>
     </>
   )
-}
+})
+
+export default Hero

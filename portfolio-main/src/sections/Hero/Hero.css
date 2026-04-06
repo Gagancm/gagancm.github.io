@@ -388,6 +388,92 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── Chat bot button — sits on top of marquee bar ── */
+.hero__chat-box {
+  position: absolute;
+  bottom: 0;
+  left: -2px;
+  z-index: 101;
+  cursor: pointer;
+  transform: scale(0.92);
+  transform-origin: bottom left;
+  clip-path: inset(100% 0 0 0);
+  animation: heroChatReveal 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 3.4s both;
+}
+
+@keyframes heroChatReveal {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.hero__chat-box-inner {
+  position: relative;
+  width: 88px;
+  height: 46px;
+  border: 1px solid #000;
+  box-sizing: border-box;
+  transition: background 0.2s ease;
+}
+
+.hero__chat-box-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.3s ease;
+  z-index: 1;
+}
+
+.hero__chat-box:hover .hero__chat-box-inner::after {
+  clip-path: inset(0 0% 0 0);
+}
+
+.hero__chat-box-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+}
+
+.hero__chat-box-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  z-index: 2;
+}
+
+.hero__chat-box-text-inverted {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-bg);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  z-index: 3;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.3s ease;
+}
+
+.hero__chat-box:hover .hero__chat-box-text-inverted {
+  clip-path: inset(0 0% 0 0);
+}
+
 /* ── Theme toggle — next to blog button ── */
 .hero__hireme-box {
   position: absolute;
@@ -832,6 +918,10 @@
     transform: scale(0.85);
   }
 
+  .hero__chat-box {
+    transform: scale(0.85);
+  }
+
   .hero__logo-star {
     font-size: clamp(32px, 4.5vw, 65px);
   }
@@ -930,6 +1020,10 @@
     transform-origin: top left;
   }
 
+  .hero__chat-box {
+    transform: scale(0.8);
+  }
+
   .hero__hire-card {
     top: 10px;
     right: 0;
@@ -979,11 +1073,15 @@
   .hero__hireme-box {
     transform: scale(0.8);
   }
-  
+
+  .hero__chat-box {
+    transform: scale(0.8);
+  }
+
   .hero__marquee-strip {
     height: 50px;
   }
-  
+
   .hero__marquee-track span {
     font-size: 16px;
   }
@@ -1044,6 +1142,10 @@
     transform-origin: top left;
   }
 
+  .hero__chat-box {
+    transform: scale(0.7);
+  }
+
   .hero__hire-card {
     top: 8px;
     right: 0;
@@ -1055,7 +1157,7 @@
     left: 0;
     height: 45px;
   }
-  
+
   .hero__marquee-track span {
     font-size: 14px;
     letter-spacing: 0.08em;
@@ -1123,6 +1225,10 @@
     left: 34px;
     transform: scale(0.75);
     transform-origin: top left;
+  }
+
+  .hero__chat-box {
+    transform: scale(0.75);
   }
 
   .hero__hire-card {
@@ -1203,6 +1309,10 @@
     transform-origin: top left;
   }
 
+  .hero__chat-box {
+    transform: scale(0.7);
+  }
+
   .hero__hire-card {
     top: 8px;
     right: 0;
@@ -1214,7 +1324,7 @@
     left: 0;
     height: 42px;
   }
-  
+
   .hero__marquee-track span {
     font-size: 13px;
   }
@@ -1248,6 +1358,7 @@
 @media (max-width: 1023px) {
   .hero__blog-box,
   .hero__hireme-box,
+  .hero__chat-box,
   .hero__hire-card,
   .hero__marquee-strip,
   .hero__hire-square-white {
@@ -1255,6 +1366,8 @@
   }
 
   /* Disable hover effects on touch */
+  .hero__chat-box:hover .hero__chat-box-inner::after,
+  .hero__chat-box:hover .hero__chat-box-text-inverted,
   .hero__blog-box:hover .hero__blog-box-inner::after,
   .hero__blog-box:hover .hero__blog-box-text-inverted,
   .hero__hireme-box:hover .hero__hireme-box-inner::after,
@@ -1277,6 +1390,7 @@
   /* Active (tap) — scale down briefly */
   .hero__blog-box:active,
   .hero__hireme-box:active,
+  .hero__chat-box:active,
   .hero__hire-card:active {
     filter: brightness(0.8);
     transition: filter 0.1s ease;
