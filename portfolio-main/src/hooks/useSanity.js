@@ -1,6 +1,7 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import {
   cachedFetch,
+  getCached,
   urlFor,
   QUERY_CATEGORIES,
   queryProjectsByCategory,
@@ -190,16 +191,39 @@ export function useProjects(categoryId) {
  * Fetch a single project by slug (detail view with modules/gallery).
  */
 export function useProject(slug) {
-  const [project, setProject] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // Try synchronous cache first — no flash on revisit
+  const initial = slug ? getCached(queryProjectBySlug(slug)) : null
+  const [project, setProject] = useState(initial ? normalizeProject(initial) : null)
+  const [loading, setLoading] = useState(!initial)
   const [error, setError] = useState(null)
+  const prevSlug = useRef(slug)
 
   useEffect(() => {
-    if (!slug) { setLoading(false); return }
+    if (!slug) {
+      setLoading(false)
+      prevSlug.current = null  // Reset so revisiting the same slug is detected as a change
+      return
+    }
+
+    // Sync cache check on slug change — instant if available
+    if (slug !== prevSlug.current) {
+      const cached = getCached(queryProjectBySlug(slug))
+      if (cached) {
+        setProject(normalizeProject(cached))
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+      prevSlug.current = slug
+    }
+
     let cancelled = false
-    setLoading(true)
+    setError(null)
     cachedFetch(queryProjectBySlug(slug))
-      .then((data) => { if (!cancelled) setProject(normalizeProject(data)) })
+      .then((data) => {
+        if (cancelled) return
+        setProject(normalizeProject(data))
+      })
       .catch((err) => { if (!cancelled) setError(err) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }

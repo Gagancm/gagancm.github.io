@@ -6,12 +6,34 @@ function useReveal(threshold = 0.1) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { el.classList.add('revealed'); obs.disconnect() } },
-      { threshold }
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
+    const scrollRoot = el.closest('.pdetail__inner') || null
+    let obs
+
+    const rafId = requestAnimationFrame(() => {
+      if (!el) return
+      // Geometric check — ignores parent clip-path (which can fool IO).
+      // If the element is already in the scroll root's geometric bounds,
+      // reveal it immediately without waiting for IO.
+      const elRect = el.getBoundingClientRect()
+      const rootRect = scrollRoot
+        ? scrollRoot.getBoundingClientRect()
+        : { top: 0, bottom: window.innerHeight }
+      if (elRect.bottom > rootRect.top && elRect.top < rootRect.bottom) {
+        el.classList.add('revealed')
+        return
+      }
+      // Not yet in view — use IO for scroll-triggered reveal
+      obs = new IntersectionObserver(
+        ([entry]) => { if (entry.isIntersecting) { el.classList.add('revealed'); obs.disconnect() } },
+        { threshold, root: scrollRoot }
+      )
+      obs.observe(el)
+    })
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      obs?.disconnect()
+    }
   }, [threshold])
   return ref
 }
@@ -120,15 +142,32 @@ function VideoModule({ source, fileUrl, url, alt, autoplay, loop, fullWidth }) {
   useEffect(() => {
     if (!autoplay || source !== 'upload' || !vidRef.current) return
     const el = vidRef.current
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) el.play().catch(() => {})
-        else el.pause()
-      },
-      { threshold: 0.3 }
-    )
-    io.observe(el)
-    return () => io.disconnect()
+    const scrollRoot = el.closest('.pdetail__inner') || null
+    let io
+
+    const rafId = requestAnimationFrame(() => {
+      if (!el) return
+      const elRect = el.getBoundingClientRect()
+      const rootRect = scrollRoot
+        ? scrollRoot.getBoundingClientRect()
+        : { top: 0, bottom: window.innerHeight }
+      if (elRect.bottom > rootRect.top && elRect.top < rootRect.bottom) {
+        el.play().catch(() => {})
+      }
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) el.play().catch(() => {})
+          else el.pause()
+        },
+        { threshold: 0.3, root: scrollRoot }
+      )
+      io.observe(el)
+    })
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      io?.disconnect()
+    }
   }, [autoplay, source])
 
   // YouTube/Vimeo embed

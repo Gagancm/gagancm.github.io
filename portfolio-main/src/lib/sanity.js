@@ -7,12 +7,12 @@ export const client = createClient({
   projectId: import.meta.env.VITE_SANITY_PROJECT_ID || 'YOUR_PROJECT_ID',
   dataset: import.meta.env.VITE_SANITY_DATASET || 'production',
   apiVersion: '2026-03-29',
-  useCdn: true,
+  useCdn: false,  // CDN can serve stale data after publish — always fetch fresh
 })
 
 // ─── Two-tier cache: in-memory (instant) + sessionStorage (survives reload) ──
 const memCache = new Map()
-const CACHE_TTL = 5 * 60 * 1000
+const CACHE_TTL = 60 * 1000  // 1 minute — short enough to pick up recent publishes
 const STORAGE_PREFIX = 'sanity_'
 
 function getFromStorage(key) {
@@ -60,6 +60,19 @@ export function cachedFetch(query, params) {
     setToStorage(key, data)
     return data
   })
+}
+
+/** Synchronous cache lookup — returns data instantly or null */
+export function getCached(query, params) {
+  const key = JSON.stringify({ query, params })
+  const memEntry = memCache.get(key)
+  if (memEntry && Date.now() - memEntry.ts < CACHE_TTL) return memEntry.data
+  const stored = getFromStorage(key)
+  if (stored) {
+    memCache.set(key, { data: stored, ts: Date.now() })
+    return stored
+  }
+  return null
 }
 
 // Image URL builder — generates CDN URLs with transforms

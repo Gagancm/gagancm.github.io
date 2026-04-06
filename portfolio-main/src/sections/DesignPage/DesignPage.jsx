@@ -17,9 +17,11 @@ const NEXT_CATEGORY = {
 
 /* ── Project Detail View — Behance-style presentation ── */
 function ProjectDetail({ project, onClose }) {
-  const detailRef = useRef(null)
+  const detailRef = useRef(null)   // pdetail__inner — scroll container, IO root
+  const clipRef = useRef(null)     // pdetail__wrap  — clip-path animation target
   const barRef = useRef(null)
   const [lightboxIndex, setLightboxIndex] = useState(null)
+  const [detailReady, setDetailReady] = useState(false)
 
   const hasModules = project.modules && project.modules.length > 0
   const hasGallery = project.gallery && project.gallery.length > 0
@@ -30,51 +32,89 @@ function ProjectDetail({ project, onClose }) {
       : []
 
   useEffect(() => {
+    // Reset scroll position so items at the top are always in bounds on open
+    if (detailRef.current) detailRef.current.scrollTop = 0
+
     const timer = setTimeout(() => {
       const bar = barRef.current
-      const content = detailRef.current
-      if (!bar || !content) return
-      const w = content.parentElement.offsetWidth
+      const clip = clipRef.current
+      if (!bar || !clip) return
+      const w = clip.offsetWidth
 
       bar.style.transition = 'none'
       bar.style.transform = 'translateX(-15px)'
-      content.style.transition = 'none'
-      content.style.clipPath = 'inset(0 100% 0 0)'
+      clip.style.transition = 'none'
+      clip.style.clipPath = 'inset(0 100% 0 0)'
       void bar.offsetWidth
 
       const easing = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
       bar.style.transition = `transform 0.7s ${easing}`
       bar.style.transform = `translateX(${w}px)`
-      content.style.transition = `clip-path 0.7s ${easing}`
-      content.style.clipPath = 'inset(0 0% 0 0)'
+      clip.style.transition = `clip-path 0.7s ${easing}`
+      clip.style.clipPath = 'inset(0 0% 0 0)'
+      setTimeout(() => {
+        setDetailReady(true)
+        // Recovery: IO may have fired while pdetail__inner was clipped (Chrome clips
+        // IO root bounds via clip-path). Re-observe any items that didn't get revealed.
+        requestAnimationFrame(() => {
+          const inner = detailRef.current
+          if (!inner) return
+          const missed = inner.querySelectorAll('.pmod:not(.revealed), .pgallery__item:not(.revealed)')
+          if (!missed.length) return
+          const recoveryIO = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed')
+              recoveryIO.unobserve(entry.target)
+            }
+          }, { threshold: 0.08, root: inner })
+          missed.forEach(el => recoveryIO.observe(el))
+          setTimeout(() => recoveryIO.disconnect(), 3000)
+        })
+      }, 750)
     }, 20)
     return () => clearTimeout(timer)
   }, [])
 
+  // Belt-and-suspenders: whenever the panel is ready OR new content arrives (late fetch),
+  // force-reveal any items that individual useReveal hooks may have missed.
+  const modulesLen = project.modules?.length ?? 0
+  const galleryLen = project.gallery?.length ?? 0
+  useEffect(() => {
+    if (!detailReady) return
+    const inner = detailRef.current
+    if (!inner) return
+    const timer = setTimeout(() => {
+      inner.querySelectorAll('.pmod:not(.revealed), .pgallery__item:not(.revealed)')
+        .forEach(el => el.classList.add('revealed'))
+    }, 50)
+    return () => clearTimeout(timer)
+  }, [detailReady, modulesLen, galleryLen])
+
   const handleClose = () => {
+    setDetailReady(false)
     const bar = barRef.current
-    const content = detailRef.current
-    if (bar && content) {
-      const w = content.parentElement.offsetWidth
+    const clip = clipRef.current
+    if (bar && clip) {
+      const w = clip.offsetWidth
       bar.style.transition = 'none'
       bar.style.transform = `translateX(${w}px)`
-      content.style.transition = 'none'
-      content.style.clipPath = 'inset(0 0% 0 0)'
+      clip.style.transition = 'none'
+      clip.style.clipPath = 'inset(0 0% 0 0)'
       void bar.offsetWidth
 
       const easing = 'cubic-bezier(0.76, 0, 0.24, 1)'
       bar.style.transition = `transform 0.7s ${easing}`
       bar.style.transform = 'translateX(-15px)'
-      content.style.transition = `clip-path 0.7s ${easing}`
-      content.style.clipPath = 'inset(0 100% 0 0)'
+      clip.style.transition = `clip-path 0.7s ${easing}`
+      clip.style.clipPath = 'inset(0 100% 0 0)'
     }
     setTimeout(onClose, 700)
   }
 
   return (
     <div className="pdetail">
-      <div className="pdetail__wrap">
-        <div ref={detailRef} className="pdetail__inner" style={{ clipPath: 'inset(0 100% 0 0)' }}>
+      <div ref={clipRef} className="pdetail__wrap" style={detailReady ? undefined : { clipPath: 'inset(0 100% 0 0)' }}>
+        <div ref={detailRef} className="pdetail__inner">
 
           {/* ── Floating sidebar ── */}
           <motion.div className="pdetail__sidebar"
@@ -302,32 +342,51 @@ export default function DesignPage({ onBack, onNavigate }) {
   // Fetch single project when slug is present (detail view)
   const { project: detailProject, loading: detailLoading } = useProject(slug)
 
+  // Derive selectedProject — no state, no sync effect, no race conditions.
+  // Prefers full detail data (has modules/gallery); falls back to grid data for instant transition.
+  const selectedProject = slug
+    ? (detailProject?.slug === slug ? detailProject : projects.find(p => p.slug === slug) || null)
+    : null
+
+  // DEBUG — remove after fix confirmed
+  if (slug) {
+    console.log('[DesignPage] slug:', slug,
+      '| detailProject:', detailProject?.slug, 'modules:', detailProject?.modules?.length ?? 'null', 'gallery:', detailProject?.gallery?.length ?? 'null',
+      '| selectedProject:', selectedProject?.slug, 'modules:', selectedProject?.modules?.length ?? 'null', 'gallery:', selectedProject?.gallery?.length ?? 'null',
+      '| detailLoading:', detailLoading)
+  }
+
   const [closing, setClosing] = useState(false)
   const [activeFilter, setActiveFilter] = useState('All')
   const [filterKey, setFilterKey] = useState(0)
-  const [selectedProject, setSelectedProject] = useState(null)
+  const [entryDone, setEntryDone] = useState(false)
   const curtainRef = useRef(null)
   const contentRef = useRef(null)
 
-  // Sync detail project — merge full data (modules/gallery) when it arrives
-  useEffect(() => {
-    if (slug && detailProject) {
-      setSelectedProject((prev) => prev ? { ...prev, ...detailProject } : detailProject)
-    } else if (!slug) {
-      setSelectedProject(null)
-    }
-  }, [slug, detailProject])
+  const isLoading = configLoading || projectsLoading || (slug && detailLoading && !selectedProject)
+  const animIdRef = useRef(0)
 
-  // Page entry animation
+  // Reset state + play entry animation when category changes
   useEffect(() => {
     setClosing(false)
     setActiveFilter('All')
     setFilterKey(0)
+    setEntryDone(false)
+    forceUnlock()
     lockScroll()
-    const timer = setTimeout(() => {
+
+    // Bump animation ID so stale timers are ignored
+    const id = ++animIdRef.current
+
+    function tryAnimate() {
+      if (animIdRef.current !== id) return
       const bar = curtainRef.current
       const content = contentRef.current
-      if (!bar || !content) return
+      if (!bar || !content) {
+        // Refs not ready (loader showing) — retry next frame
+        requestAnimationFrame(tryAnimate)
+        return
+      }
       const w = content.parentElement.offsetWidth
 
       bar.style.transition = 'none'
@@ -341,8 +400,16 @@ export default function DesignPage({ onBack, onNavigate }) {
       bar.style.transform = `translateX(${w}px)`
       content.style.transition = `clip-path 0.7s ${easing}`
       content.style.clipPath = 'inset(0 0% 0 0)'
-    }, 20)
-    return () => { clearTimeout(timer); forceUnlock() }
+
+      // Mark entry done after animation completes so React stops fighting the clipPath
+      setTimeout(() => {
+        if (animIdRef.current === id) setEntryDone(true)
+      }, 750)
+    }
+
+    requestAnimationFrame(tryAnimate)
+
+    return () => { animIdRef.current++; forceUnlock() }
   }, [category])
 
   const handleBack = () => {
@@ -384,7 +451,7 @@ export default function DesignPage({ onBack, onNavigate }) {
       content.style.transition = `clip-path 0.7s ${easing}`
       content.style.clipPath = 'inset(0 100% 0 0)'
     }
-    setTimeout(() => { onNavigate?.(id) }, 700)
+    setTimeout(() => { forceUnlock(); onNavigate?.(id) }, 700)
   }
 
   const handleProjectClick = (project) => {
@@ -393,8 +460,6 @@ export default function DesignPage({ onBack, onNavigate }) {
     } else if (project.projectType === 'development' && project.live) {
       window.open(project.live, '_blank')
     } else {
-      // Set clicked project immediately for instant detail overlay
-      setSelectedProject(project)
       navigate(`/${category}/${project.slug}`)
     }
   }
@@ -423,7 +488,6 @@ export default function DesignPage({ onBack, onNavigate }) {
   }
 
   // Loading state — show loader whenever core data isn't ready
-  const isLoading = configLoading || projectsLoading || (slug && detailLoading && !selectedProject)
   if (isLoading) {
     return <DesignPageLoader />
   }
@@ -440,7 +504,7 @@ export default function DesignPage({ onBack, onNavigate }) {
   return (
     <div className="dpage">
       <div className="dpage__panel">
-        <div ref={contentRef} className="dpage__inner" style={{ clipPath: 'inset(0 100% 0 0)' }}>
+        <div ref={contentRef} className="dpage__inner" style={entryDone ? undefined : { clipPath: 'inset(0 100% 0 0)' }}>
 
           {/* Header */}
           <div className="dpage__header">
@@ -551,6 +615,7 @@ export default function DesignPage({ onBack, onNavigate }) {
       {/* Project detail overlay */}
       {selectedProject && (
         <ProjectDetail
+          key={selectedProject.slug}
           project={selectedProject}
           onClose={handleProjectClose}
         />
