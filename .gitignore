@@ -26,6 +26,7 @@ npm-debug.log*
 
 # Claude Code
 .claude/settings.local.json
+.claude/memory/
 
 # Ghost theme zip
 ghost-liebling.zip
