@@ -56,9 +56,10 @@ export const project = defineType({
     defineField({
       name: 'subcategory',
       title: 'Subcategory',
-      type: 'string',
+      type: 'array',
+      of: [{ type: 'string' }],
       group: 'info',
-      description: 'e.g. "Web Design", "UI/UX", "Photography" — must match a category filter',
+      description: 'Add one or more values — each must match a category filter (e.g. "Full-Stack", "Front-End")',
     }),
     defineField({
       name: 'projectType',

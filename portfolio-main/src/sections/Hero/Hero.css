@@ -392,6 +392,8 @@
 .hero__chat-box {
   position: absolute;
   bottom: 0;
+  /* On devices with home indicator (iPhone X+), lift above it */
+  bottom: env(safe-area-inset-bottom, 0px);
   left: -2px;
   z-index: 101;
   cursor: pointer;
@@ -538,13 +540,60 @@
   clip-path: inset(0 0% 0 0);
 }
 
+/* ── 3-dot theme mode indicator ── */
+.hero__theme-dots {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero__theme-dots--inverted {
+  z-index: 3;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.3s ease;
+}
+
+.hero__hireme-box:hover .hero__theme-dots--inverted {
+  clip-path: inset(0 0% 0 0);
+}
+
+.hero__theme-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid #000;
+  background: transparent;
+  flex-shrink: 0;
+  display: block;
+}
+
+.hero__theme-dot--active {
+  background: #000;
+}
+
+/* Inverted version — shows on hover (black wipe bg) */
+.hero__theme-dots--inverted .hero__theme-dot {
+  border-color: var(--color-red);
+}
+
+.hero__theme-dots--inverted .hero__theme-dot--active {
+  background: var(--color-red);
+}
+
 /* ── Theme tooltip (fixed position, right of button) ── */
 .hero__theme-tooltip {
   position: fixed;
   transform: translateY(-50%);
   z-index: calc(var(--z-content) + 2);
   background: #000;
-  color: var(--color-bg);
+  color: var(--color-red);
   font-family: 'Covered By Your Grace', cursive;
   font-size: 15px;
   white-space: nowrap;
@@ -850,8 +899,26 @@
   :root { --hero-divider: 42%; }
 }
 
-/* ── 1920px - 2559px (Full HD range) ── */
+/* ── 1920px - 2559px (Full HD monitors / 4K at 150% scale) ── */
 @media (min-width: 1920px) and (max-width: 2559px) {
+  :root { --hero-divider: 40%; }
+
+  .hero__logo-creative,
+  .hero__logo-developer {
+    font-size: clamp(80px, 9vw, 180px);
+  }
+
+  .hero__name {
+    font-size: clamp(36px, 2.5vw, 56px);
+  }
+
+  .hero__marquee-strip {
+    height: 72px;
+  }
+
+  .hero__marquee-track span {
+    font-size: 24px;
+  }
 }
 
 /* ── 1440x900 (MacBook Pro 15" / older MacBooks) ── */
@@ -874,6 +941,46 @@
   
   .hero__marquee-track span {
     font-size: 20px;
+  }
+}
+
+/* ── 1440px - 1535px (MacBook Air 15" / MacBook Pro 14") ── */
+@media (min-width: 1440px) and (max-width: 1535px) {
+  .hero__logo-creative,
+  .hero__logo-developer {
+    font-size: clamp(70px, 10vw, 158px);
+  }
+}
+
+/* ── 1536px - 1727px (Windows 1080p@125% — very common / MacBook Pro 16") ── */
+@media (min-width: 1536px) and (max-width: 1727px) {
+  .hero__logo-creative,
+  .hero__logo-developer {
+    font-size: clamp(72px, 10vw, 162px);
+  }
+
+  .hero__marquee-strip {
+    height: 64px;
+  }
+
+  .hero__marquee-track span {
+    font-size: 21px;
+  }
+}
+
+/* ── 1728px - 1919px (MacBook Pro 16" / high-res laptops) ── */
+@media (min-width: 1728px) and (max-width: 1919px) {
+  .hero__logo-creative,
+  .hero__logo-developer {
+    font-size: clamp(74px, 10vw, 168px);
+  }
+
+  .hero__marquee-strip {
+    height: 66px;
+  }
+
+  .hero__marquee-track span {
+    font-size: 22px;
   }
 }
 
@@ -901,6 +1008,7 @@
 }
 
 /* ── 1024px - 1439px (small laptops / large tablets landscape) ── */
+/* Includes MacBook Air 13" M1/M2/M3 (CSS viewport ~1280×800) */
 @media (min-width: 1024px) and (max-width: 1439px) {
   :root { --hero-divider: 34%; }
 
@@ -912,10 +1020,15 @@
   .hero__hire-card {
     transform: scale(0.75);
   }
-  
+
   .hero__blog-box,
   .hero__hireme-box {
     transform: scale(0.85);
+  }
+
+  /* Fix gap: blog-box right edge = -2 + 46*0.85 = 37.1px → hireme-box must start at 37px */
+  .hero__hireme-box {
+    left: 37px;
   }
 
   .hero__chat-box {
@@ -944,9 +1057,16 @@
 @media (max-width: 1023px) {
   .hero {
     height: 100vh;
+    height: 100svh;
     min-height: 100vh;
+    min-height: 100svh;
     background: #000;
   }
+
+  /* Frame border shrinks to 10px here — match button tops so no gap appears */
+  .hero__blog-box   { top: 10px; }
+  .hero__hireme-box { top: 10px; }
+  .hero__hire-card  { top: 10px; }
 
   .hero__marquee-strip {
     top: 10px;
@@ -957,6 +1077,11 @@
 }
 
 @media (max-width: 480px) {
+  /* Frame border shrinks to 8px — keep buttons flush */
+  .hero__blog-box   { top: 8px; }
+  .hero__hireme-box { top: 8px; }
+  .hero__hire-card  { top: 8px; }
+
   .hero__marquee-strip {
     top: 8px;
     margin-left: -8px;
@@ -1015,7 +1140,7 @@
 
   .hero__hireme-box {
     top: 10px;
-    left: 37px;
+    left: 35px; /* scale 0.8: blog right edge = -2 + 46*0.8 = 34.8px */
     transform: scale(0.8);
     transform-origin: top left;
   }
@@ -1039,6 +1164,106 @@
   .hero__marquee-track span {
     font-size: 16px;
   }
+}
+
+/* ── iPad Mini portrait (744×1133 — 6th & 7th gen) ── */
+/* min-height: 900px guards against landscape phones at 744px */
+@media (min-width: 744px) and (max-width: 767px) and (min-height: 900px) {
+  :root { --hero-divider: 0%; }
+
+  .hero__fixed-layer { top: 0; left: 0; right: 0; }
+
+  .hero__logo { left: 5%; width: 90%; }
+  .hero__logo-creative { top: 11%; font-size: clamp(58px, 12vw, 92px); }
+  .hero__logo-star { top: 29%; font-size: 50px; }
+  .hero__logo-developer { top: 37%; font-size: clamp(58px, 12vw, 92px); }
+
+  .hero__name { top: 8%; right: 10%; font-size: 26px; }
+
+  .hero__blog-box {
+    top: 10px; left: 0;
+    transform: scale(0.85);
+    transform-origin: top left;
+  }
+  .hero__hireme-box {
+    top: 10px; left: 37px; /* scale 0.85: -2 + 46*0.85 = 37.1px */
+    transform: scale(0.85);
+    transform-origin: top left;
+  }
+  .hero__chat-box { transform: scale(0.85); }
+  .hero__hire-card {
+    top: 10px; right: 0;
+    transform: scale(0.85);
+    transform-origin: top right;
+  }
+  .hero__marquee-strip { left: 0; height: 54px; }
+  .hero__marquee-track span { font-size: 17px; }
+}
+
+/* ── iPad Air 11" / iPad 10th gen portrait (820×1180) ── */
+@media (min-width: 801px) and (max-width: 833px) and (min-height: 1100px) {
+  :root { --hero-divider: 0%; }
+
+  .hero__fixed-layer { top: 0; left: 0; right: 0; }
+
+  .hero__logo { left: 5%; width: 90%; }
+  .hero__logo-creative { top: 11%; font-size: clamp(62px, 12vw, 102px); }
+  .hero__logo-star { top: 29%; font-size: 54px; }
+  .hero__logo-developer { top: 37%; font-size: clamp(62px, 12vw, 102px); }
+
+  .hero__name { top: 8%; right: 10%; font-size: 28px; }
+
+  .hero__blog-box {
+    top: 10px; left: 0;
+    transform: scale(0.88);
+    transform-origin: top left;
+  }
+  .hero__hireme-box {
+    top: 10px; left: 38px; /* scale 0.88: -2 + 46*0.88 = 38.5px */
+    transform: scale(0.88);
+    transform-origin: top left;
+  }
+  .hero__chat-box { transform: scale(0.88); }
+  .hero__hire-card {
+    top: 10px; right: 0;
+    transform: scale(0.88);
+    transform-origin: top right;
+  }
+  .hero__marquee-strip { left: 0; height: 58px; }
+  .hero__marquee-track span { font-size: 18px; }
+}
+
+/* ── iPad Pro 11" portrait (834×1194) ── */
+@media (min-width: 834px) and (max-width: 899px) and (min-height: 1100px) {
+  :root { --hero-divider: 0%; }
+
+  .hero__fixed-layer { top: 0; left: 0; right: 0; }
+
+  .hero__logo { left: 5%; width: 90%; }
+  .hero__logo-creative { top: 11%; font-size: clamp(64px, 12vw, 108px); }
+  .hero__logo-star { top: 29%; font-size: 56px; }
+  .hero__logo-developer { top: 37%; font-size: clamp(64px, 12vw, 108px); }
+
+  .hero__name { top: 8%; right: 10%; font-size: 28px; }
+
+  .hero__blog-box {
+    top: 10px; left: 0;
+    transform: scale(0.9);
+    transform-origin: top left;
+  }
+  .hero__hireme-box {
+    top: 10px; left: 39px; /* scale 0.9: -2 + 46*0.9 = 39.4px */
+    transform: scale(0.9);
+    transform-origin: top left;
+  }
+  .hero__chat-box { transform: scale(0.9); }
+  .hero__hire-card {
+    top: 10px; right: 0;
+    transform: scale(0.9);
+    transform-origin: top right;
+  }
+  .hero__marquee-strip { left: 0; height: 60px; }
+  .hero__marquee-track span { font-size: 18px; }
 }
 
 /* ── 768px - 1023px (tablets landscape / small laptops) ── */
@@ -1068,10 +1293,15 @@
   .hero__hire-card {
     transform: scale(0.65);
   }
-  
+
   .hero__blog-box,
   .hero__hireme-box {
     transform: scale(0.8);
+  }
+
+  /* Fix gap: blog-box right edge = -2 + 46*0.80 = 34.8px → hireme-box at 35px */
+  .hero__hireme-box {
+    left: 35px;
   }
 
   .hero__chat-box {
@@ -1137,7 +1367,7 @@
 
   .hero__hireme-box {
     top: 8px;
-    left: 32px;
+    left: 30px; /* scale 0.7: blog right edge = -2 + 46*0.7 = 30.2px */
     transform: scale(0.7);
     transform-origin: top left;
   }
@@ -1222,7 +1452,7 @@
 
   .hero__hireme-box {
     top: 10px;
-    left: 34px;
+    left: 32px; /* scale 0.75: blog right edge = -2 + 46*0.75 = 32.5px */
     transform: scale(0.75);
     transform-origin: top left;
   }
@@ -1304,7 +1534,7 @@
 
   .hero__hireme-box {
     top: 8px;
-    left: 32px;
+    left: 30px; /* scale 0.7: blog right edge = -2 + 46*0.7 = 30.2px */
     transform: scale(0.7);
     transform-origin: top left;
   }
@@ -1327,6 +1557,48 @@
 
   .hero__marquee-track span {
     font-size: 13px;
+  }
+}
+
+/* ── 360px and below (Samsung Galaxy S24 base, budget Androids, old small phones) ── */
+@media (max-width: 360px) {
+  .hero__logo-creative,
+  .hero__logo-developer {
+    font-size: clamp(34px, 14vw, 52px);
+  }
+
+  .hero__logo-star {
+    font-size: clamp(24px, 8vw, 36px);
+  }
+
+  .hero__name {
+    font-size: clamp(16px, 5.5vw, 22px);
+  }
+
+  .hero__blog-box {
+    transform: scale(0.65);
+  }
+
+  .hero__hireme-box {
+    left: 28px; /* scale 0.65: -2 + 46*0.65 = 27.9px */
+    transform: scale(0.65);
+  }
+
+  .hero__chat-box {
+    transform: scale(0.65);
+  }
+
+  .hero__hire-card {
+    transform: scale(0.65);
+  }
+
+  .hero__marquee-strip {
+    height: 38px;
+  }
+
+  .hero__marquee-track span {
+    font-size: 12px;
+    letter-spacing: 0.06em;
   }
 }
 
@@ -1410,3 +1682,145 @@
     font-size: 14px;
   }
 }
+/* ══════════════════════════════════════════════════════════════════════
+   MOBILE BEST-EXPERIENCE NOTICE
+   Full-screen overlay shown on first visit on phones (< 768px).
+   Blocks the hero intro until dismissed.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.hero__mobile-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 99998; /* just under frame border (99999) */
+  background: var(--color-bg, #F40C3F);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top, 15px) env(safe-area-inset-right, 15px) env(safe-area-inset-bottom, 15px) env(safe-area-inset-left, 15px);
+  padding-top: max(30px, env(safe-area-inset-top, 15px));
+  box-sizing: border-box;
+}
+
+/* Wipe upward on dismiss */
+.hero__mobile-notice--exit {
+  animation: mobileNoticeExit 0.55s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+@keyframes mobileNoticeExit {
+  from { clip-path: inset(0 0 0 0); }
+  to   { clip-path: inset(0 0 100% 0); }
+}
+
+.hero__mobile-notice-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem 0;
+}
+
+.hero__mobile-notice-eyebrow {
+  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.hero__mobile-notice-title {
+  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
+  font-size: clamp(3rem, 18vw, 5rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #000;
+  margin: 0;
+}
+
+.hero__mobile-notice-desc {
+  font-family: var(--font-sans, 'Barlow', sans-serif);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(0, 0, 0, 0.65);
+  margin: 0;
+  max-width: 340px;
+}
+
+/* Button — black fill wipe, bold condensed label */
+.hero__mobile-notice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.75rem;
+  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #000;
+  background: transparent;
+  border: 2px solid #000;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  align-self: flex-start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero__mobile-notice-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  z-index: 0;
+}
+
+.hero__mobile-notice-btn:active::after {
+  clip-path: inset(0 0% 0 0);
+}
+
+.hero__mobile-notice-btn > * {
+  position: relative;
+  z-index: 1;
+  transition: color 0.3s ease;
+}
+
+.hero__mobile-notice-btn:active > * {
+  color: var(--color-red, #F40C3F);
+}
+
+.hero__mobile-notice-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.hero__mobile-notice-footer span {
+  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .hero__mobile-notice-title  { color: #fff; }
+[data-theme="dark"] .hero__mobile-notice-eyebrow { color: rgba(255,255,255,0.4); }
+[data-theme="dark"] .hero__mobile-notice-desc   { color: rgba(255,255,255,0.55); }
+[data-theme="dark"] .hero__mobile-notice-btn    { color: #fff; border-color: rgba(255,255,255,0.4); }
+[data-theme="dark"] .hero__mobile-notice-btn::after { background: #fff; }
+[data-theme="dark"] .hero__mobile-notice-btn:active > * { color: var(--color-red); }
+[data-theme="dark"] .hero__mobile-notice-footer { border-color: rgba(255,255,255,0.12); }
+[data-theme="dark"] .hero__mobile-notice-footer span { color: rgba(255,255,255,0.3); }
+
+/* Soft theme adjustments */
+[data-theme="soft"] .hero__mobile-notice-btn:active > * { color: var(--color-red); }

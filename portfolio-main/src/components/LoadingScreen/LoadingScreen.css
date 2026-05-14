@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F40C3F;
+  background: var(--color-bg, #F40C3F);
 }
 
 /* Single transition class — gradient fade + text wipe happen together */

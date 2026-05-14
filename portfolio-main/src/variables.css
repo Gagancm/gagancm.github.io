@@ -5,7 +5,8 @@
 
 :root {
   /* ----- Colors ----- */
-  --color-bg: #F40C3F;
+  --color-red: #F40C3F;         /* brand accent — NEVER changes across themes */
+  --color-bg: #F40C3F;          /* bold default — overridden by [data-theme] */
   --color-bg-dark: #c00932;
   --color-bg-mid: #F40C3F;
   --color-accent: rgba(59, 130, 246, 0.5);
@@ -45,4 +46,33 @@
 
   /* ----- Shadows ----- */
   --shadow-banner: 0 -2px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEME MODE OVERRIDES
+   Bold (default) lives in :root above.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Soft — warm cream bg, dark text ── */
+[data-theme="soft"] {
+  --color-bg: #F0E2D5;
+  --color-bg-dark: #e3d0c0;
+  --color-bg-mid: #F0E2D5;
+  --color-text: #1a1a1a;
+  --color-text-muted: rgba(26, 26, 26, 0.55);
+  --color-text-inverse: #fff;
+  --border-hard: 2px solid #1a1a1a;
+  --border-hard-thick: 3px solid #1a1a1a;
+}
+
+/* ── Dark — near-black bg, white text, black borders (same as bold) ── */
+[data-theme="dark"] {
+  --color-bg: #0f0f0f;
+  --color-bg-dark: #070707;
+  --color-bg-mid: #0f0f0f;
+  --color-text: #fff;
+  --color-text-muted: rgba(255, 255, 255, 0.55);
+  --color-text-inverse: #000;
+  --color-white: #fff;
+  /* borders stay black — same as :root */
 }

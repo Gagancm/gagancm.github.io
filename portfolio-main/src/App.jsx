@@ -10,7 +10,7 @@ import Cursor from './components/Cursor/Cursor'
 import PageWipe from './components/PageWipe/PageWipe'
 import ChatPanel from './components/ChatBot/ChatBot'
 import { MotionConfig } from 'framer-motion'
-import { ThemeProvider } from './ThemeContext'
+import { useTheme } from './ThemeContext'
 import './App.css'
 
 const DesignPage = lazy(() => import('./sections/DesignPage/DesignPage'))
@@ -86,6 +86,7 @@ function App() {
   const [showMobileBanner, setShowMobileBanner] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const isTouchDevice = useMemo(() => typeof matchMedia !== 'undefined' && (matchMedia('(any-pointer: coarse)').matches || 'ontouchstart' in window), [])
+  const { cycleTheme } = useTheme()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -103,7 +104,7 @@ function App() {
     setWipeTarget({ type: 'internal', section: 'contact' })
   }, [])
 
-  const handleThemeClick = useCallback(() => {}, [])
+  const handleThemeClick = useCallback(() => { cycleTheme() }, [cycleTheme])
   const handleChatToggle = useCallback(() => setChatOpen(prev => !prev), [])
 
   const handleWipeDone = useCallback(() => {
@@ -168,7 +169,6 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <ThemeProvider>
       <PageWipe active={!!wipeTarget} onDone={handleWipeDone} />
       <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} btnRef={chatBtnRef} />
       {showMobileBanner && (
@@ -214,7 +214,6 @@ function App() {
           </Routes>
         </div>
       </div>
-    </ThemeProvider>
     </MotionConfig>
   )
 }

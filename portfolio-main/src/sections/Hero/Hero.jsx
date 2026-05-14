@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, memo } from 'react'
 import { runHeroIntro, skipHeroIntro } from '../../lib/heroIntro'
+import { useTheme, THEME_MODES } from '../../ThemeContext'
 import './Hero.css'
 
 /* ── Letter shuffle animation (wodniack.dev style) ── */
@@ -69,6 +70,21 @@ function startLetterShuffle(allLetters, intervalRef) {
 }
 
 const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeClick, marqueeRef }) {
+  // ── Mobile best-experience notice ─────────────────────────────────────
+  const [noticeVisible, setNoticeVisible] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return window.innerWidth < 768 && !sessionStorage.getItem('mobileNoticeSeen')
+  })
+  const [noticeDismissing, setNoticeDismissing] = useState(false)
+
+  const handleNoticeDismiss = () => {
+    setNoticeDismissing(true)
+    setTimeout(() => {
+      sessionStorage.setItem('mobileNoticeSeen', '1')
+      setNoticeVisible(false)
+    }, 550)
+  }
+
   const charWrapRef    = useRef(null)
   const heroBarRef     = useRef(null)
   const heroCharContentRef = useRef(null)
@@ -81,15 +97,17 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
   const developerRef   = useRef(null)
   const nameRef        = useRef(null)
   const introCompleteRef = useRef(false)
+  const tooltipRef = useRef(null)
+
+  const { theme } = useTheme()
 
   const [showThemeTooltip, setShowThemeTooltip] = useState(false)
   const [tooltipMsg, setTooltipMsg] = useState('')
-  const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 })
   const [showScrollHint, setShowScrollHint] = useState(true)
   const [scrollMsg, setScrollMsg] = useState('psst... scroll down, I made stuff')
   const tooltipTimer = useRef(null)
+  const tooltipRafRef = useRef(null)
   const scrollIdleTimer = useRef(null)
-  const msgIndex = useRef(0)
   const scrollMsgIndex = useRef(0)
 
   const scrollMessages = [
@@ -105,19 +123,32 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
     'my projects won\'t view themselves',
   ]
 
-  const themeMessages = [
-    'Give the man some creative time',
-    'Dark mode is loading... in my brain',
-    'Under construction, like my sleep schedule',
-    'Patience, young padawan',
-    'The dark side is coming... eventually',
-    'Still picking the perfect shade of black',
-    'Rome wasn\'t themed in a day',
-    'My designer ego needs more time',
-  ]
+  // Theme-contextual messages — keyed by the mode you're switching TO
+  const themeActivatedMessages = {
+    soft: [
+      'Soft mode — easy on the eyes',
+      'Cream vibes activated',
+      'Going soft, staying sharp',
+      'Smooth & minimal 🌸',
+    ],
+    dark: [
+      'Dark mode on — into the void',
+      'Darkness rises 🌑',
+      'Finally dark mode. I\'ve waited.',
+      'The dark side has cookies',
+    ],
+    bold: [
+      'Bold is back! Red energy 🔴',
+      'Back to bold. You\'re welcome.',
+      'Full power restored ⚡',
+      'Red alert — looking good',
+    ],
+  }
 
-  // ── Intro animation ──────────────────────────────────────────────────
+  // ── Intro animation — waits for mobile notice to be dismissed ────────
   useEffect(() => {
+    if (noticeVisible) return // hold until user dismisses the mobile notice
+
     const refs = {
       bar:       heroBarRef.current,
       content:   heroCharContentRef.current,
@@ -149,7 +180,7 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
       runHeroIntro(refs)
     }
     // No cleanup needed — heroIntro.js owns its own timers and is side-effect free
-  }, [])
+  }, [noticeVisible])
 
   // ── Letter shuffle (starts after intro) ──────────────────────────────
   useEffect(() => {
@@ -186,28 +217,53 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
     return () => window.removeEventListener('pageshow', onPageShow)
   }, [])
 
+  // Cleanup tooltip RAF + timer on unmount
+  useEffect(() => {
+    return () => {
+      clearTimeout(tooltipTimer.current)
+      cancelAnimationFrame(tooltipRafRef.current)
+    }
+  }, [])
+
   const handleEmailQrClick = (e) => {
     e.preventDefault()
     window.location.href = 'mailto:cm.g@northeastern.edu'
   }
 
-  const showTooltip = (duration) => {
-    const box = themeRef.current
-    if (box) {
-      const rect = box.getBoundingClientRect()
-      setTooltipPos({ top: rect.top + rect.height / 2, left: rect.right + 12 })
-    }
-    setTooltipMsg(themeMessages[msgIndex.current % themeMessages.length])
-    msgIndex.current++
+  const showTooltip = (duration, targetTheme) => {
+    const msgs = themeActivatedMessages[targetTheme] || themeActivatedMessages.bold
+    const msg = msgs[Math.floor(Math.random() * msgs.length)]
+    setTooltipMsg(msg)
     setShowThemeTooltip(true)
+
+    // RAF loop — writes directly to DOM, no React state, zero lag during scroll
+    cancelAnimationFrame(tooltipRafRef.current)
+    const trackPos = () => {
+      const box = themeRef.current
+      const tip = tooltipRef.current
+      if (box && tip) {
+        const rect = box.getBoundingClientRect()
+        tip.style.top  = `${rect.top + rect.height / 2}px`
+        tip.style.left = `${rect.right + 12}px`
+      }
+      tooltipRafRef.current = requestAnimationFrame(trackPos)
+    }
+    trackPos()
+
     clearTimeout(tooltipTimer.current)
-    tooltipTimer.current = setTimeout(() => setShowThemeTooltip(false), duration)
+    tooltipTimer.current = setTimeout(() => {
+      setShowThemeTooltip(false)
+      cancelAnimationFrame(tooltipRafRef.current)
+    }, duration)
   }
 
-  const handleThemeHover = () => showTooltip(2500)
+  // Next theme in the cycle (what clicking will switch TO)
+  const nextTheme = THEME_MODES[(THEME_MODES.indexOf(theme) + 1) % THEME_MODES.length]
+
+  const handleThemeHover = () => showTooltip(2500, nextTheme)
 
   const handleThemeClickLocal = () => {
-    showTooltip(3000)
+    showTooltip(3000, nextTheme)
     if (onThemeClick) onThemeClick()
   }
 
@@ -280,6 +336,29 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
 
   return (
     <>
+      {/* ── Mobile best-experience notice ── */}
+      {noticeVisible && (
+        <div className={`hero__mobile-notice ${noticeDismissing ? 'hero__mobile-notice--exit' : ''}`}>
+          <div className="hero__mobile-notice-inner">
+            <div className="hero__mobile-notice-eyebrow">GAGAN CM · PORTFOLIO</div>
+            <h1 className="hero__mobile-notice-title">BEST ON A<br/>BIGGER SCREEN</h1>
+            <p className="hero__mobile-notice-desc">
+              This portfolio was crafted for desktop. Animations, interactions, and layout details are optimized for larger screens — but you're welcome to explore.
+            </p>
+            <button className="hero__mobile-notice-btn" onClick={handleNoticeDismiss}>
+              <span>GOT IT</span>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+                <path d="M0 6h13M8 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div className="hero__mobile-notice-footer">
+            <span>© 2025 Gagan CM</span>
+            <span>Boston, MA</span>
+          </div>
+        </div>
+      )}
+
       <section className="hero" id="hero-nav" aria-label="Hero">
         <div className="hero__fixed-layer" aria-hidden="true">
           <div ref={bgRef} className="hero__bg" />
@@ -325,14 +404,18 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
         <div className="hero__hireme-box" ref={themeRef} onClick={handleThemeClickLocal} onMouseEnter={handleThemeHover} style={{ clipPath: 'inset(0 0 100% 0)' }}>
           <div className="hero__hireme-box-inner">
             <div className="hero__hireme-box-bg" />
-            <svg className="hero__theme-icon" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="#000" strokeWidth="1.5"/>
-              <path d="M12 2a10 10 0 0 0 0 20V2z" fill="#000"/>
-            </svg>
-            <svg className="hero__theme-icon-inverted" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="10" stroke="#F40C3F" strokeWidth="1.5"/>
-              <path d="M12 2a10 10 0 0 0 0 20V2z" fill="#F40C3F"/>
-            </svg>
+            {/* 3-dot mode indicator — normal state (black dots) */}
+            <div className="hero__theme-dots">
+              <span className={`hero__theme-dot${theme === 'bold' ? ' hero__theme-dot--active' : ''}`} />
+              <span className={`hero__theme-dot${theme === 'soft' ? ' hero__theme-dot--active' : ''}`} />
+              <span className={`hero__theme-dot${theme === 'dark' ? ' hero__theme-dot--active' : ''}`} />
+            </div>
+            {/* 3-dot mode indicator — inverted state (red dots, reveals on hover) */}
+            <div className="hero__theme-dots hero__theme-dots--inverted">
+              <span className={`hero__theme-dot${theme === 'bold' ? ' hero__theme-dot--active' : ''}`} />
+              <span className={`hero__theme-dot${theme === 'soft' ? ' hero__theme-dot--active' : ''}`} />
+              <span className={`hero__theme-dot${theme === 'dark' ? ' hero__theme-dot--active' : ''}`} />
+            </div>
           </div>
         </div>
 
@@ -353,14 +436,14 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
         <div className={`hero__scroll-hint ${showScrollHint ? '' : 'hero__scroll-hint--hidden'}`}>
           <span className="hero__scroll-hint-text">{scrollMsg}</span>
           <svg className="hero__scroll-hint-arrow" width="14" height="18" viewBox="0 0 14 18" fill="none">
-            <path d="M7 0v14M1 9l6 6 6-6" stroke="#000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M7 0v14M1 9l6 6 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
 
       </section>
       <div
+        ref={tooltipRef}
         className={`hero__theme-tooltip ${showThemeTooltip ? 'hero__theme-tooltip--visible' : ''}`}
-        style={{ top: tooltipPos.top, left: tooltipPos.left }}
       >
         {tooltipMsg}
       </div>

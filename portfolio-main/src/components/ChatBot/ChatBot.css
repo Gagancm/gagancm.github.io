@@ -5,13 +5,40 @@
   height: 440px;
   z-index: 9998;
   pointer-events: none;
-  clip-path: inset(100% 100% 0 0);
-  transition: clip-path 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+  /* hidden: clips from top — panel reveals upward from button, closes downward back to button */
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.55s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 .chatbot-panel--open {
-  clip-path: inset(0 0 0 0);
+  clip-path: inset(0% 0 0 0);
   pointer-events: auto;
+}
+
+/* ── Inner sections: hidden by default, stagger in when open ── */
+/* Stagger bottom→top to match panel reveal direction:
+   input wrap first (bottom), messages next, header last (top) */
+.chatbot__header,
+.chatbot__messages,
+.chatbot__input-wrap {
+  clip-path: inset(0 0 100% 0);
+}
+
+.chatbot-panel--open .chatbot__input-wrap {
+  animation: chatItemReveal 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.38s both;
+}
+
+.chatbot-panel--open .chatbot__messages {
+  animation: chatItemReveal 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.50s both;
+}
+
+.chatbot-panel--open .chatbot__header {
+  animation: chatItemReveal 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.61s both;
+}
+
+@keyframes chatItemReveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0% 0); }
 }
 
 .chatbot {

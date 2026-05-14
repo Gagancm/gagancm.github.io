@@ -29,6 +29,7 @@
   min-height: 100svh;
   height: auto;
   padding: 6rem 2rem calc(20vh + 30vh);
+  padding: 6rem 2rem calc(20svh + 30svh);
   background: var(--color-bg, #F40C3F);
   display: flex;
   align-items: flex-start;
@@ -289,17 +290,17 @@
 /* Number */
 .experience__card-num {
   font-family: var(--font-condensed);
-  font-size: 0.75rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: rgba(0, 0, 0, 0.3);
-  width: 24px;
+  color: rgba(0, 0, 0, 0.6);
+  width: 30px;
   flex-shrink: 0;
   transition: color 0.3s ease;
 }
 
 .experience__card:hover .experience__card-num {
-  color: rgba(0, 0, 0, 0.15);
+  color: rgba(0, 0, 0, 0.35);
 }
 
 /* Info */
@@ -326,16 +327,16 @@
 
 .experience__card-period {
   font-family: var(--font-body, 'Barlow', sans-serif);
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.4);
+  color: rgba(0, 0, 0, 0.65);
   transition: color 0.3s ease;
 }
 
 .experience__card:hover .experience__card-period {
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.7);
 }
 
 /* View button */
@@ -794,6 +795,40 @@
    RESPONSIVE BREAKPOINTS
    ══════════════════════════════════════════════════════════════════════ */
 
+/* ── 1920px+ (FHD monitors) ── */
+@media (min-width: 1920px) {
+  .experience {
+    padding: 8rem 3rem calc(20vh + 30vh);
+  }
+
+  .experience__content {
+    max-width: 900px;
+  }
+
+  .experience__company-btn {
+    font-size: 1.6rem;
+    padding: 0.85rem 1.25rem;
+  }
+}
+
+/* ── 1536px - 1919px (Windows 1080p@125%, MBP 16") ── */
+@media (min-width: 1536px) and (max-width: 1919px) {
+  .experience__content {
+    max-width: 800px;
+  }
+}
+
+/* ── 1280px - 1439px (MacBook Air 13") ── */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .experience {
+    padding: 6rem 2rem calc(20vh + 20vh);
+  }
+
+  .experience__content {
+    max-width: 660px;
+  }
+}
+
 @media (max-width: 1024px) {
   .experience {
     padding: 5rem 1.5rem 10rem;
@@ -976,5 +1011,47 @@
 
   .experience__card-role {
     font-size: 0.9rem;
+  }
+}
+
+/* ── iPad Mini portrait / 744–767px ── */
+@media (min-width: 744px) and (max-width: 767px) and (min-height: 900px) {
+  .experience {
+    padding: 4.5rem 1.5rem 8rem;
+  }
+
+  .experience__company-btn {
+    font-size: 1.25rem;
+  }
+}
+
+/* ── 600px - 743px (large phablets) ── */
+@media (min-width: 600px) and (max-width: 743px) {
+  .experience {
+    padding: 4rem 1.25rem 7rem;
+  }
+
+  .experience__company-btn {
+    font-size: 1.2rem;
+  }
+}
+
+/* ── 360px and below (small Androids) ── */
+@media (max-width: 360px) {
+  .experience {
+    padding: 3rem 0.75rem 5rem;
+  }
+
+  .experience__company-btn {
+    font-size: 1rem;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .experience__card {
+    padding: 0.75rem 0.65rem;
+  }
+
+  .experience__card-role {
+    font-size: 0.85rem;
   }
 }

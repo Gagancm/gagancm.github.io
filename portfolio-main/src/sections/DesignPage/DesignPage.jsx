@@ -176,7 +176,9 @@ function ProjectDetail({ project, onClose }) {
                   )}
                 </div>
                 <div className="pdetail__hero-top">
-                  <span className="pdetail__hero-badge">{project.subcategory}</span>
+                  <span className="pdetail__hero-badge">
+                    {Array.isArray(project.subcategory) ? project.subcategory.join(' · ') : project.subcategory}
+                  </span>
                   <span className="pdetail__hero-year">{project.year}</span>
                 </div>
                 <h1 className="pdetail__hero-title">{project.title}</h1>
@@ -499,7 +501,9 @@ export default function DesignPage({ onBack, onNavigate }) {
 
   const filtered = activeFilter === 'All'
     ? projects
-    : projects.filter(p => p.subcategory === activeFilter)
+    : projects.filter(p => Array.isArray(p.subcategory)
+        ? p.subcategory.includes(activeFilter)
+        : p.subcategory === activeFilter)
 
   return (
     <div className="dpage">
@@ -573,7 +577,9 @@ export default function DesignPage({ onBack, onNavigate }) {
                 <div className="dpage__card-info">
                   <div className="dpage__card-top">
                     <span className="dpage__card-num">{project.num}</span>
-                    <span className="dpage__card-category">{project.subcategory}</span>
+                    <span className="dpage__card-category">
+                      {Array.isArray(project.subcategory) ? project.subcategory.join(' · ') : project.subcategory}
+                    </span>
                     <span className="dpage__card-year">{project.year}</span>
                   </div>
                   <h3 className="dpage__card-title">{project.title}</h3>

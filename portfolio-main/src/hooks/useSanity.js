@@ -106,7 +106,7 @@ function normalizeProject(proj) {
   return {
     ...proj,
     // Cover as URL string
-    coverUrl: proj.cover ? urlFor(proj.cover).width(800).height(450).fit('crop').format('webp').url() : null,
+    coverUrl: proj.cover ? urlFor(proj.cover).width(800).fit('max').format('webp').url() : null,
     coverOg: proj.cover ? urlFor(proj.cover).width(1200).height(630).format('jpg').url() : null,
     // Normalize modules for ModuleRenderer
     modules: proj.modules?.map(normalizeModule).filter(Boolean) || null,

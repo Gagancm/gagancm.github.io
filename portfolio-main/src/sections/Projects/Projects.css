@@ -104,9 +104,9 @@
 
 .projects__tab-desc {
   font-family: var(--font-body, 'Barlow', sans-serif);
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 400;
-  color: rgba(0, 0, 0, 0.55);
+  color: rgba(0, 0, 0, 0.75);
   letter-spacing: 0.01em;
   line-height: 1.5;
   transition: color 0.3s ease;
@@ -125,16 +125,16 @@
 }
 
 .projects__tab-count {
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.4);
+  color: rgba(0, 0, 0, 0.7);
   transition: color 0.3s ease;
 }
 
 .projects__tab:hover .projects__tab-count {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .projects__tab-arrow {
@@ -246,5 +246,88 @@
 
   .projects__tab-count {
     display: none;
+  }
+}
+
+/* ── 1920px+ (FHD monitors) ── */
+@media (min-width: 1920px) {
+  .projects {
+    padding: 8rem 3rem 12rem;
+  }
+
+  .projects__tab-num {
+    font-size: 6rem;
+  }
+
+  .projects__tab-name {
+    font-size: 2rem;
+  }
+}
+
+/* ── 1536px - 1919px (Windows 1080p@125%, MBP 16") ── */
+@media (min-width: 1536px) and (max-width: 1919px) {
+  .projects {
+    padding: 7rem 2.5rem 10rem;
+  }
+
+  .projects__tab-num {
+    font-size: 5rem;
+  }
+
+  .projects__tab-name {
+    font-size: 1.8rem;
+  }
+}
+
+/* ── 1280px - 1439px (MacBook Air 13") ── */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .projects {
+    padding: 6rem 2rem 9rem;
+  }
+}
+
+/* ── iPad Mini portrait / 744–767px ── */
+@media (min-width: 744px) and (max-width: 767px) and (min-height: 900px) {
+  .projects {
+    padding: 4.5rem 1.5rem 8rem;
+  }
+
+  .projects__tab {
+    min-height: 300px;
+  }
+
+  .projects__tab-num {
+    font-size: 3.5rem;
+  }
+}
+
+/* ── 600px - 743px (large phablets) ── */
+@media (min-width: 600px) and (max-width: 743px) {
+  .projects {
+    padding: 4rem 1.25rem 7rem;
+  }
+
+  .projects__tab {
+    min-height: 250px;
+  }
+}
+
+/* ── 360px and below (small Androids) ── */
+@media (max-width: 360px) {
+  .projects {
+    padding: 3rem 0.75rem 5rem;
+  }
+
+  .projects__tab {
+    min-height: 140px;
+    padding: 1rem 0.75rem;
+  }
+
+  .projects__tab-num {
+    font-size: 2rem;
+  }
+
+  .projects__tab-name {
+    font-size: 1.1rem;
   }
 }

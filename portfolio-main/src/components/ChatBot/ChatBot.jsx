@@ -17,11 +17,25 @@ export default function ChatPanel({ open, onClose, btnRef }) {
   const hasGreeted = useRef(false)
   const rafRef = useRef(null)
 
-  // Track button position every frame while open
+  // Track panel position every frame while open.
+  // Mobile: pins panel above the keyboard using visualViewport.
+  // Desktop: anchors panel above the CHAT button.
   const updatePos = useCallback(() => {
     if (!btnRef?.current) return
-    const rect = btnRef.current.getBoundingClientRect()
-    setPos({ bottom: window.innerHeight - rect.top, left: rect.left })
+    const vv = window.visualViewport
+    const viewH  = vv?.height    ?? window.innerHeight
+    const viewTop = vv?.offsetTop ?? 0
+    const isMobile = window.innerWidth < 768
+
+    if (isMobile) {
+      // Keyboard height = gap between innerHeight and the visible viewport
+      const keyboardH = window.innerHeight - viewH - viewTop
+      setPos({ bottom: Math.max(0, keyboardH), left: 8 })
+    } else {
+      const rect = btnRef.current.getBoundingClientRect()
+      const offsetY = window.innerHeight - viewH
+      setPos({ bottom: window.innerHeight - rect.top - offsetY, left: rect.left })
+    }
     rafRef.current = requestAnimationFrame(updatePos)
   }, [btnRef])
 

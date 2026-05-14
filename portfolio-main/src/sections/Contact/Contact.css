@@ -427,3 +427,84 @@
     display: none;
   }
 }
+
+/* ── 1920px+ (FHD monitors) ── */
+@media (min-width: 1920px) {
+  .contact {
+    padding: 8rem 3rem 3rem;
+  }
+
+  .contact__title {
+    font-size: clamp(5rem, 8vw, 8rem);
+  }
+
+  .contact__desc {
+    font-size: 1.15rem;
+  }
+}
+
+/* ── 1536px - 1919px (Windows 1080p@125%, MBP 16") ── */
+@media (min-width: 1536px) and (max-width: 1919px) {
+  .contact {
+    padding: 7rem 2.5rem 2.5rem;
+  }
+}
+
+/* ── 1280px - 1439px (MacBook Air 13") ── */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .contact {
+    padding: 6rem 2rem 2rem;
+  }
+}
+
+/* ── iPad Mini portrait / 744–767px ── */
+@media (min-width: 744px) and (max-width: 767px) and (min-height: 900px) {
+  .contact {
+    padding: 4.5rem 1.5rem 2rem;
+  }
+
+  .contact__layout {
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .contact__right {
+    width: 100%;
+  }
+}
+
+/* ── 600px - 743px (large phablets) ── */
+@media (min-width: 600px) and (max-width: 743px) {
+  .contact {
+    padding: 4rem 1.25rem 1.5rem;
+  }
+
+  .contact__layout {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .contact__right {
+    width: 100%;
+  }
+}
+
+/* ── 360px and below (small Androids) ── */
+@media (max-width: 360px) {
+  .contact {
+    padding: 3rem 0.75rem 1.25rem;
+  }
+
+  .contact__title {
+    font-size: clamp(2rem, 14vw, 3rem);
+    margin-bottom: 1rem;
+  }
+
+  .contact__link {
+    padding: 0.85rem 0.65rem;
+  }
+
+  .contact__link-value {
+    font-size: 0.85rem;
+  }
+}

@@ -40,7 +40,7 @@
   position: relative;
   width: 100%;
   height: auto;
-  background: #F40C3F;
+  background: var(--color-bg, #F40C3F);
 }
 
 /* ────────────────────────────────────────────
@@ -61,6 +61,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -73,7 +74,7 @@
   max-width: 1620px;
   min-width: 500px;
   height: auto;
-  max-height: min(100vh, 100dvh);
+  max-height: min(100vh, 100svh);
   object-fit: contain;
   object-position: left bottom;
   display: block;
@@ -138,17 +139,17 @@
 
 .about__cell-num {
   font-family: var(--font-condensed);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: rgba(0, 0, 0, 0.3);
+  color: rgba(0, 0, 0, 0.6);
   text-transform: uppercase;
   margin-bottom: 0.5rem;
 }
 
 .about__cell-title {
   font-family: var(--font-condensed);
-  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-size: clamp(1.6rem, 2.8vw, 2.2rem);
   font-weight: 900;
   letter-spacing: -0.01em;
   text-transform: uppercase;
@@ -158,18 +159,18 @@
 
 .about__cell-cat {
   font-family: var(--font-condensed);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(0, 0, 0, 0.7);
   margin-top: 0.25rem;
 }
 
 .about__cell-brief {
   font-family: var(--font-body, 'Barlow', sans-serif);
-  font-size: 0.85rem;
-  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.95rem;
+  color: rgba(0, 0, 0, 0.88);
   line-height: 1.5;
   margin-top: 0.15rem;
 }
@@ -215,7 +216,7 @@
 ──────────────────────────────────────────── */
 .about__detail-overview {
   font-family: var(--font-condensed);
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: #fff;
   margin: 0 0 0.75rem 0;
@@ -231,10 +232,10 @@
 
 .about__detail-tags span {
   font-family: var(--font-condensed);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   padding: 3px 10px;
   white-space: nowrap;
   letter-spacing: 0.04em;
@@ -243,8 +244,8 @@
 
 .about__detail-desc {
   font-family: var(--font-body, 'Barlow', sans-serif);
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
   line-height: 1.65;
   margin: 0;
 }
@@ -439,6 +440,24 @@
    RESPONSIVE BREAKPOINTS
    ══════════════════════════════════════════════════════════════════════ */
 
+/* ── 1920px+ (FHD monitors) ── */
+@media (min-width: 1920px) {
+  .about__cell-title {
+    font-size: 1.7rem;
+  }
+
+  .about__cell {
+    padding: 2rem 1.75rem;
+  }
+}
+
+/* ── 1440px - 1919px (MacBook Air 15", large desktops) ── */
+@media (min-width: 1440px) and (max-width: 1919px) {
+  .about__cell-title {
+    font-size: 1.5rem;
+  }
+}
+
 /* ── Below 1024px: hide character, 2-col grid ── */
 @media (max-width: 1023px) {
   .about {
@@ -490,6 +509,59 @@
 
   .about__row {
     min-height: 200px;
+  }
+}
+
+/* ── iPad Mini portrait (744–767px, tall) ── */
+@media (min-width: 744px) and (max-width: 767px) and (min-height: 900px) {
+  .about {
+    padding: 4.5rem 1.5rem 5.5rem;
+  }
+
+  .about__row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about__cell--blank {
+    display: none;
+  }
+
+  .about__cell-title {
+    font-size: 1.25rem;
+  }
+}
+
+/* ── 600px - 743px (large phones / phablets) ── */
+@media (min-width: 600px) and (max-width: 743px) {
+  .about {
+    padding: 4rem 1.25rem 5rem;
+  }
+
+  .about__cell {
+    padding: 1rem 0.9rem;
+  }
+
+  .about__cell-title {
+    font-size: 1.15rem;
+  }
+}
+
+/* ── 360px and below (small Androids) ── */
+@media (max-width: 360px) {
+  .about {
+    padding: 3rem 0.75rem 4rem;
+  }
+
+  .about__cell {
+    padding: 0.75rem 0.65rem;
+  }
+
+  .about__cell-title {
+    font-size: 1rem;
+  }
+
+  .about__cell-brief {
+    font-size: 0.75rem;
   }
 }
 
