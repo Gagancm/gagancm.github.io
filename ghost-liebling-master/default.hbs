@@ -1166,6 +1166,10 @@
 
       /* Rolling-letter hero title (ported from the portfolio hero).
          clip-path instead of overflow:hidden so italic overhangs survive */
+      .m-hero-title .p-word {
+        display: inline-block;
+        white-space: nowrap;
+      }
       .m-hero-title .p-letter {
         display: inline-block;
         position: relative;
@@ -2095,6 +2099,54 @@
         background: transparent !important;
         color: inherit !important;
       }
+      /* Code block toolbar: language label + copy button (added by JS) */
+      .p-code-wrap {
+        position: relative;
+        margin: 2em 0;
+      }
+      .p-code-wrap pre {
+        margin: 0 !important;
+        padding-top: 3.2em !important;
+      }
+      .p-code-head {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 14px;
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+        pointer-events: none;
+      }
+      .p-code-lang {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.45);
+      }
+      .p-code-copy {
+        pointer-events: auto;
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        background: transparent;
+        border: 1px solid rgba(255,255,255,0.25);
+        color: rgba(255,255,255,0.7);
+        padding: 4px 10px;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+      .p-code-copy:hover,
+      .p-code-copy.copied {
+        background: #F40C3F;
+        border-color: #F40C3F;
+        color: #000;
+      }
       .l-post-content code {
         font-family: 'Courier New', Courier, monospace;
         font-size: 0.9em;
@@ -2779,7 +2831,7 @@
 
         /* Post typography */
         .l-post-content { font-size: 15px !important; }
-        .l-post-content pre { padding: 1rem !important; font-size: 12px !important; }
+        .l-post-content pre { padding: 3em 1rem 1rem !important; font-size: 12px !important; }
         .l-post-content blockquote { padding: 0.4em 1em !important; }
         .l-post-content table { font-size: 13px; display: block; overflow-x: auto; }
 
@@ -3560,6 +3612,59 @@
       })();
     </script>
 
+    {{!-- Code block toolbar: language label + copy button --}}
+    <script>
+      (function() {
+        var pres = document.querySelectorAll('.l-post-content pre');
+        if (!pres.length) return;
+        pres.forEach(function(pre) {
+          var code = pre.querySelector('code');
+          var lang = 'code';
+          if (code) {
+            var m = (code.className || '').match(/language-([a-z0-9#+_-]+)/i);
+            if (m) lang = m[1];
+          }
+          var wrap = document.createElement('div');
+          wrap.className = 'p-code-wrap';
+          pre.parentNode.insertBefore(wrap, pre);
+          wrap.appendChild(pre);
+          var head = document.createElement('div');
+          head.className = 'p-code-head';
+          var label = document.createElement('span');
+          label.className = 'p-code-lang';
+          label.textContent = lang;
+          var btn = document.createElement('button');
+          btn.className = 'p-code-copy';
+          btn.type = 'button';
+          btn.textContent = 'Copy';
+          btn.addEventListener('click', function() {
+            var text = code ? code.innerText : pre.innerText;
+            function done() {
+              btn.textContent = 'Copied';
+              btn.classList.add('copied');
+              setTimeout(function() {
+                btn.textContent = 'Copy';
+                btn.classList.remove('copied');
+              }, 2000);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done);
+            } else {
+              var ta = document.createElement('textarea');
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); done(); } catch (e) {}
+              ta.remove();
+            }
+          });
+          head.appendChild(label);
+          head.appendChild(btn);
+          wrap.appendChild(head);
+        });
+      })();
+    </script>
+
     {{!-- Rolling-letter hero title: hover rolls the word, idle rolls one random letter (ported from the portfolio) --}}
     <script>
       (function() {
@@ -3570,19 +3675,24 @@
         if (!text || text.length > 60) return;
         title.textContent = '';
         var letters = [];
-        text.split('').forEach(function(ch) {
-          var s = document.createElement('span');
-          s.className = 'p-letter';
-          if (ch === ' ') {
-            s.innerHTML = '&nbsp;';
-          } else {
+        // Letters grouped per word: bare inline-block letters could line-break
+        // mid-word (FEATURED POST / S)
+        text.split(' ').forEach(function(word, wi) {
+          if (wi > 0) title.appendChild(document.createTextNode(' '));
+          if (!word) return;
+          var wordEl = document.createElement('span');
+          wordEl.className = 'p-word';
+          word.split('').forEach(function(ch) {
+            var s = document.createElement('span');
+            s.className = 'p-letter';
             var inner = document.createElement('span');
             inner.className = 'p-letter-inner';
             inner.textContent = ch;
             s.appendChild(inner);
             letters.push(s);
-          }
-          title.appendChild(s);
+            wordEl.appendChild(s);
+          });
+          title.appendChild(wordEl);
         });
         if (!letters.length) return;
 
