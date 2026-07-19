@@ -13,7 +13,7 @@
   --color-accent-glow: rgba(59, 130, 246, 0.15);
 
   --color-text: #000;
-  --color-text-muted: rgba(0, 0, 0, 0.6);
+  --color-text-muted: rgba(0, 0, 0, 0.75);
   --color-text-inverse: #fff;
   --color-white: #fff;
 
@@ -22,7 +22,7 @@
 
   /* ----- Typography ----- */
   --font-sans: 'Barlow', 'Inter', system-ui, sans-serif;
-  --font-display: 'Bakbak One', sans-serif;
+  --font-display: 'Barlow Condensed', sans-serif;
   --font-condensed: 'Barlow Condensed', 'Bakbak One', sans-serif;
   --font-script: 'Covered By Your Grace', cursive;
 
@@ -59,13 +59,13 @@
   --color-bg-dark: #e3d0c0;
   --color-bg-mid: #F0E2D5;
   --color-text: #1a1a1a;
-  --color-text-muted: rgba(26, 26, 26, 0.55);
+  --color-text-muted: rgba(26, 26, 26, 0.7);
   --color-text-inverse: #fff;
   --border-hard: 2px solid #1a1a1a;
   --border-hard-thick: 3px solid #1a1a1a;
 }
 
-/* ── Dark — near-black bg, white text, black borders (same as bold) ── */
+/* ── Dark — near-black bg, white text ── */
 [data-theme="dark"] {
   --color-bg: #0f0f0f;
   --color-bg-dark: #070707;
@@ -74,5 +74,9 @@
   --color-text-muted: rgba(255, 255, 255, 0.55);
   --color-text-inverse: #000;
   --color-white: #fff;
-  /* borders stay black — same as :root */
+  /* 60-30-10: dark bg 60, white text + structural borders 30, red accents 10.
+     Thin content borders are white (mirrors cream's black borders). The frame
+     border, scroll-spacer borders, and dividers stay hardcoded #000. */
+  --border-hard: 2px solid rgba(255, 255, 255, 0.85);
+  --border-hard-thick: 3px solid rgba(255, 255, 255, 0.85);
 }

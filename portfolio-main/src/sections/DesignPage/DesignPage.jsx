@@ -111,6 +111,30 @@ function ProjectDetail({ project, onClose }) {
     setTimeout(onClose, 700)
   }
 
+  // Escape closes the detail panel (unless the Lightbox is open; it owns Escape)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (document.querySelector('.lightbox')) return
+      handleClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  // Website-only appreciation: the count lives in localStorage, no backend
+  const [appreciations, setAppreciations] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('portfolio-appreciations') || '{}') } catch { return {} }
+  })
+  const appreciateCount = appreciations[project.slug] || 0
+  const handleAppreciate = () => {
+    setAppreciations(prev => {
+      const next = { ...prev, [project.slug]: (prev[project.slug] || 0) + 1 }
+      try { localStorage.setItem('portfolio-appreciations', JSON.stringify(next)) } catch { /* storage unavailable */ }
+      return next
+    })
+  }
+
   return (
     <div className="pdetail">
       <div ref={clipRef} className="pdetail__wrap" style={detailReady ? undefined : { clipPath: 'inset(0 100% 0 0)' }}>
@@ -147,13 +171,11 @@ function ProjectDetail({ project, onClose }) {
               </a>
             )}
             <div className="pdetail__sidebar-sep" />
-            {project.behance && (
-              <a href={project.behance} target="_blank" rel="noreferrer" className="pdetail__sidebar-btn pdetail__sidebar-btn--appreciate" title="Appreciate on Behance">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M7 22V11M2 13v7a2 2 0 002 2h12.8a2 2 0 002-1.7l1.4-9A2 2 0 0018.2 9H14V5a3 3 0 00-3-3l-4 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </a>
-            )}
+            <button type="button" className="pdetail__sidebar-btn pdetail__sidebar-btn--appreciate" title="Appreciate this project" onClick={handleAppreciate}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M7 22V11M2 13v7a2 2 0 002 2h12.8a2 2 0 002-1.7l1.4-9A2 2 0 0018.2 9H14V5a3 3 0 00-3-3l-4 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
           </motion.div>
 
           {/* ── Presentation content ── */}
@@ -261,21 +283,13 @@ function ProjectDetail({ project, onClose }) {
               initial={{ opacity: 0 }} animate={{ opacity: 1 }}
               transition={{ delay: hasModules || hasGallery ? 0.8 : 1.6, duration: 0.5 }}>
               <div className="pdetail__bottom-inner">
-                {project.behance ? (
-                  <a href={project.behance} target="_blank" rel="noreferrer" className="pdetail__appreciate-btn">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                      <path d="M7 22V11M2 13v7a2 2 0 002 2h12.8a2 2 0 002-1.7l1.4-9A2 2 0 0018.2 9H14V5a3 3 0 00-3-3l-4 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    <span>Appreciate on Behance</span>
-                  </a>
-                ) : (
-                  <span className="pdetail__appreciate-btn pdetail__appreciate-btn--disabled">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                      <path d="M7 22V11M2 13v7a2 2 0 002 2h12.8a2 2 0 002-1.7l1.4-9A2 2 0 0018.2 9H14V5a3 3 0 00-3-3l-4 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                    <span>Appreciate This Project</span>
-                  </span>
-                )}
+                <button type="button" className="pdetail__appreciate-btn" onClick={handleAppreciate}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M7 22V11M2 13v7a2 2 0 002 2h12.8a2 2 0 002-1.7l1.4-9A2 2 0 0018.2 9H14V5a3 3 0 00-3-3l-4 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                  <span>Appreciate This Project</span>
+                  <span className="pdetail__appreciate-count">{appreciateCount}</span>
+                </button>
                 <div className="pdetail__bottom-info">
                   <h3 className="pdetail__bottom-title">{project.title}</h3>
                   <span className="pdetail__bottom-meta">{project.role} — {project.year}</span>
@@ -349,14 +363,6 @@ export default function DesignPage({ onBack, onNavigate }) {
   const selectedProject = slug
     ? (detailProject?.slug === slug ? detailProject : projects.find(p => p.slug === slug) || null)
     : null
-
-  // DEBUG — remove after fix confirmed
-  if (slug) {
-    console.log('[DesignPage] slug:', slug,
-      '| detailProject:', detailProject?.slug, 'modules:', detailProject?.modules?.length ?? 'null', 'gallery:', detailProject?.gallery?.length ?? 'null',
-      '| selectedProject:', selectedProject?.slug, 'modules:', selectedProject?.modules?.length ?? 'null', 'gallery:', selectedProject?.gallery?.length ?? 'null',
-      '| detailLoading:', detailLoading)
-  }
 
   const [closing, setClosing] = useState(false)
   const [activeFilter, setActiveFilter] = useState('All')
@@ -569,9 +575,14 @@ export default function DesignPage({ onBack, onNavigate }) {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ delay: 0.1 + i * 0.06, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => handleProjectClick(project)}>
-                {project.coverUrl && (
+                {project.coverUrl ? (
                 <div className="dpage__card-image">
                   <img src={project.coverUrl} alt={project.title} loading="lazy" />
+                </div>
+              ) : (
+                <div className="dpage__card-image dpage__card-image--empty" aria-hidden="true">
+                  <span className="dpage__card-image-star">✦</span>
+                  <span className="dpage__card-image-num">{project.num}</span>
                 </div>
               )}
                 <div className="dpage__card-info">

@@ -8,7 +8,7 @@ const SHUFFLE_INTERVAL = 4000
 const ANIM_DURATION = 800
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
-function shuffleLetter(letter) {
+function shuffleLetter(letter, forcedDir) {
   if (letter.dataset.animating === 'true') return
 
   const inner = letter.querySelector('.hero__letter-inner')
@@ -16,7 +16,7 @@ function shuffleLetter(letter) {
 
   letter.dataset.animating = 'true'
 
-  const dir = Math.random() > 0.5 ? -1 : 1
+  const dir = forcedDir || (Math.random() > 0.5 ? -1 : 1)
   const h = letter.offsetHeight
 
   // Create incoming letter — same text, positioned off-screen
@@ -61,30 +61,24 @@ function shuffleLetter(letter) {
   setTimeout(cleanup, ANIM_DURATION + 200)
 }
 
-function startLetterShuffle(allLetters, intervalRef) {
-  if (!allLetters.length) return
-  intervalRef.current = setInterval(() => {
-    const idx = Math.floor(Math.random() * allLetters.length)
-    shuffleLetter(allLetters[idx])
-  }, SHUFFLE_INTERVAL)
+/* Fire fn on Enter/Space so onClick divs work from the keyboard */
+const keyActivate = (fn) => (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    if (fn) fn()
+  }
+}
+
+/* Rolling-text hover: every letter of the word rolls upward with a small
+   left-to-right stagger (idle keeps the random single-letter shuffle) */
+function rollWord(container) {
+  const letters = container?.querySelectorAll('.hero__letter') || []
+  letters.forEach((letter, i) => {
+    setTimeout(() => shuffleLetter(letter, -1), i * 40)
+  })
 }
 
 const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onThemeClick, marqueeRef }) {
-  // ── Mobile best-experience notice ─────────────────────────────────────
-  const [noticeVisible, setNoticeVisible] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.innerWidth < 768 && !sessionStorage.getItem('mobileNoticeSeen')
-  })
-  const [noticeDismissing, setNoticeDismissing] = useState(false)
-
-  const handleNoticeDismiss = () => {
-    setNoticeDismissing(true)
-    setTimeout(() => {
-      sessionStorage.setItem('mobileNoticeSeen', '1')
-      setNoticeVisible(false)
-    }, 550)
-  }
-
   const charWrapRef    = useRef(null)
   const heroBarRef     = useRef(null)
   const heroCharContentRef = useRef(null)
@@ -98,6 +92,17 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
   const nameRef        = useRef(null)
   const introCompleteRef = useRef(false)
   const tooltipRef = useRef(null)
+  const rollCooldown = useRef(0)
+
+  // Hover: roll the whole word (skiper-ui style rolling text); cooldown so
+  // re-entries mid-roll don't stack
+  const handleWordRoll = (ref) => () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const now = Date.now()
+    if (now < rollCooldown.current) return
+    rollCooldown.current = now + 1200
+    rollWord(ref.current)
+  }
 
   const { theme } = useTheme()
 
@@ -109,6 +114,8 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
   const tooltipRafRef = useRef(null)
   const scrollIdleTimer = useRef(null)
   const scrollMsgIndex = useRef(0)
+  const hintVisibleRef = useRef(true)
+  const scrolledAwayRef = useRef(false)
 
   const scrollMessages = [
     'psst... scroll down, I made stuff',
@@ -145,10 +152,8 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
     ],
   }
 
-  // ── Intro animation — waits for mobile notice to be dismissed ────────
+  // ── Intro animation ───────────────────────────────────────────────────
   useEffect(() => {
-    if (noticeVisible) return // hold until user dismisses the mobile notice
-
     const refs = {
       bar:       heroBarRef.current,
       content:   heroCharContentRef.current,
@@ -173,18 +178,23 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
       sessionStorage.removeItem('heroScrolledAway')
     }
 
-    if (sessionStorage.getItem('heroScrolledAway')) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion || sessionStorage.getItem('heroScrolledAway')) {
       skipHeroIntro(refs)
       introCompleteRef.current = true
     } else {
       runHeroIntro(refs)
     }
     // No cleanup needed — heroIntro.js owns its own timers and is side-effect free
-  }, [noticeVisible])
+  }, [])
 
   // ── Letter shuffle (starts after intro) ──────────────────────────────
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
     const shuffleInterval = { current: null }
+    const logoVisible = { current: true }
+    let visibilityObserver = null
 
     const checkReady = setInterval(() => {
       if (introCompleteRef.current) {
@@ -195,13 +205,28 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
           ...(creativeRef.current?.querySelectorAll('.hero__letter') || []),
           ...(developerRef.current?.querySelectorAll('.hero__letter') || []),
         ]
-        startLetterShuffle(allLetters, shuffleInterval)
+        if (!allLetters.length) return
+
+        shuffleInterval.current = setInterval(() => {
+          if (!logoVisible.current) return // skip work while hero is offscreen
+          const idx = Math.floor(Math.random() * allLetters.length)
+          shuffleLetter(allLetters[idx])
+        }, SHUFFLE_INTERVAL)
+
+        const logo = creativeRef.current?.closest('.hero__logo')
+        if (logo) {
+          visibilityObserver = new IntersectionObserver(([entry]) => {
+            logoVisible.current = entry.isIntersecting
+          })
+          visibilityObserver.observe(logo)
+        }
       }
     }, 200)
 
     return () => {
       clearInterval(checkReady)
       if (shuffleInterval.current) clearInterval(shuffleInterval.current)
+      if (visibilityObserver) visibilityObserver.disconnect()
     }
   }, [])
 
@@ -280,16 +305,24 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
       document.documentElement.style.setProperty('--light-y', `${10 + progress * 60}%`)
       document.documentElement.style.setProperty('--scroll-progress', progress)
 
-      // Hide scroll hint while scrolling, show again with new message after 3s idle
-      setShowScrollHint(false)
+      // Hide scroll hint while scrolling, show again with new message after 3s idle.
+      // Refs guard the state writes so scrolling doesn't re-render every frame.
+      if (hintVisibleRef.current) {
+        hintVisibleRef.current = false
+        setShowScrollHint(false)
+      }
       clearTimeout(scrollIdleTimer.current)
       scrollIdleTimer.current = setTimeout(() => {
         setScrollMsg(scrollMessages[scrollMsgIndex.current % scrollMessages.length])
         scrollMsgIndex.current++
+        hintVisibleRef.current = true
         setShowScrollHint(true)
       }, 3000)
 
-      if (scrollY > vh * 0.5) sessionStorage.setItem('heroScrolledAway', '1')
+      if (scrollY > vh * 0.5 && !scrolledAwayRef.current) {
+        scrolledAwayRef.current = true
+        sessionStorage.setItem('heroScrolledAway', '1')
+      }
 
       // If user scrolls before intro finishes — fast-complete everything
       if (scrollY > vh * 0.1 && !introCompleteRef.current) {
@@ -336,45 +369,24 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
 
   return (
     <>
-      {/* ── Mobile best-experience notice ── */}
-      {noticeVisible && (
-        <div className={`hero__mobile-notice ${noticeDismissing ? 'hero__mobile-notice--exit' : ''}`}>
-          <div className="hero__mobile-notice-inner">
-            <div className="hero__mobile-notice-eyebrow">GAGAN CM · PORTFOLIO</div>
-            <h1 className="hero__mobile-notice-title">BEST ON A<br/>BIGGER SCREEN</h1>
-            <p className="hero__mobile-notice-desc">
-              This portfolio was crafted for desktop. Animations, interactions, and layout details are optimized for larger screens — but you're welcome to explore.
-            </p>
-            <button className="hero__mobile-notice-btn" onClick={handleNoticeDismiss}>
-              <span>GOT IT</span>
-              <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
-                <path d="M0 6h13M8 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
-          </div>
-          <div className="hero__mobile-notice-footer">
-            <span>© 2025 Gagan CM</span>
-            <span>Boston, MA</span>
-          </div>
-        </div>
-      )}
-
       <section className="hero" id="hero-nav" aria-label="Hero">
+        <h1 className="sr-only">Gagan CM, Creative Developer and Designer</h1>
         <div className="hero__fixed-layer" aria-hidden="true">
           <div ref={bgRef} className="hero__bg" />
         </div>
 
         <div className="hero__logo">
-          <div ref={creativeRef} className="hero__logo-creative" style={{ clipPath: 'inset(100% 0 0 0)' }}>
+          <div ref={creativeRef} className="hero__logo-creative" style={{ clipPath: 'inset(100% 0 0 0)' }} onMouseEnter={handleWordRoll(creativeRef)}>
             {'CREATIVE'.split('').map((ch, i) => (
               <span key={i} className="hero__letter"><span className="hero__letter-inner">{ch}</span></span>
             ))}
           </div>
           <div ref={starRef} className="hero__logo-star" style={{ clipPath: 'inset(100% 0 0 0)' }}>✦</div>
-          <div ref={developerRef} className="hero__logo-developer" style={{ clipPath: 'inset(100% 0 0 0)' }}>
+          <div ref={developerRef} className="hero__logo-developer" style={{ clipPath: 'inset(100% 0 0 0)' }} onMouseEnter={handleWordRoll(developerRef)}>
             {'DEVELOPER'.split('').map((ch, i) => (
               <span key={i} className="hero__letter"><span className="hero__letter-inner">{ch}</span></span>
             ))}
+            <span className="hero__logo-tagline">Designer-Engineer in Boston · React · Cloud · Security</span>
           </div>
         </div>
 
@@ -393,7 +405,7 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
           </div>
         </div>
 
-        <div className="hero__blog-box" ref={blogRef} onClick={onBlogClick} style={{ clipPath: 'inset(0 0 100% 0)' }}>
+        <div className="hero__blog-box" ref={blogRef} onClick={onBlogClick} onKeyDown={keyActivate(onBlogClick)} role="button" tabIndex={0} aria-label="Read my blog" style={{ clipPath: 'inset(0 0 100% 0)' }}>
           <div className="hero__blog-box-inner">
             <div className="hero__blog-box-bg" />
             <span className="hero__blog-box-text">BLOG</span>
@@ -401,7 +413,7 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
           </div>
         </div>
 
-        <div className="hero__hireme-box" ref={themeRef} onClick={handleThemeClickLocal} onMouseEnter={handleThemeHover} style={{ clipPath: 'inset(0 0 100% 0)' }}>
+        <div className="hero__hireme-box" ref={themeRef} onClick={handleThemeClickLocal} onKeyDown={keyActivate(handleThemeClickLocal)} onMouseEnter={handleThemeHover} role="button" tabIndex={0} aria-label="Switch color theme" style={{ clipPath: 'inset(0 0 100% 0)' }}>
           <div className="hero__hireme-box-inner">
             <div className="hero__hireme-box-bg" />
             {/* 3-dot mode indicator — normal state (black dots) */}
@@ -420,7 +432,7 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
         </div>
 
 
-        <div className="hero__hire-card" ref={hireRef} onClick={onHireMeClick} style={{ clipPath: 'inset(0 0 100% 0)' }}>
+        <div className="hero__hire-card" ref={hireRef} onClick={onHireMeClick} onKeyDown={keyActivate(onHireMeClick)} role="button" tabIndex={0} aria-label="Hire me, go to contact" style={{ clipPath: 'inset(0 0 100% 0)' }}>
           <div className="hero__hire-card-inner">
             <div className="hero__hire-label-bg" />
             <div className="hero__hire-square-bg" />

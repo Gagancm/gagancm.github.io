@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Contact.css'
 
 const LINKS = [
@@ -11,6 +12,7 @@ const LINKS = [
 
 export default function Contact() {
   const sectionRef = useRef(null)
+  const navigate = useNavigate()
   const [revealed, setRevealed] = useState(false)
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function Contact() {
       ([entry]) => {
         if (entry.isIntersecting) setRevealed(true)
       },
-      { rootMargin: '-30% 0px -70% 0px', threshold: 0 }
+      { rootMargin: '0px 0px -20% 0px', threshold: 0 }
     )
     obs.observe(sectionRef.current)
     return () => obs.disconnect()
@@ -30,11 +32,11 @@ export default function Contact() {
   return (
     <section className="contact" id="contact" aria-label="Contact" ref={sectionRef}>
       <div className={`contact__face contact__wipe-lr contact__delay-face ${r}`} aria-hidden="true">
-        <img src="/faces/broken face bottom.webp" alt="" className="contact__face-img" />
-        <img src="/faces/broken face top.webp" alt="" className="contact__face-img contact__piece contact__piece--top" />
-        <img src="/faces/left piece.webp" alt="" className="contact__face-img contact__piece contact__piece--left" />
-        <img src="/faces/right piece 1.webp" alt="" className="contact__face-img contact__piece contact__piece--right1" />
-        <img src="/faces/right piece 2.webp" alt="" className="contact__face-img contact__piece contact__piece--right2" />
+        <img src="/faces/broken face bottom.webp" alt="" className="contact__face-img" decoding="async" />
+        <img src="/faces/broken face top.webp" alt="" className="contact__face-img contact__piece contact__piece--top" decoding="async" />
+        <img src="/faces/left piece.webp" alt="" className="contact__face-img contact__piece contact__piece--left" decoding="async" />
+        <img src="/faces/right piece 1.webp" alt="" className="contact__face-img contact__piece contact__piece--right1" decoding="async" />
+        <img src="/faces/right piece 2.webp" alt="" className="contact__face-img contact__piece contact__piece--right2" decoding="async" />
       </div>
       <div className="contact__layout">
         {/* Left side — big CTA */}
@@ -52,15 +54,16 @@ export default function Contact() {
           <p className={`contact__desc contact__wipe-lr contact__delay-3 ${r}`}>
             Open to full-time roles, freelance projects, and collaborations in design & engineering.
           </p>
-          <a
-            href="mailto:cm.g@northeastern.edu"
+          <button
+            type="button"
             className={`contact__cta contact__wipe-lr contact__delay-4 ${r}`}
+            onClick={() => navigate('/message')}
           >
             <span>Send a message</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
               <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
-          </a>
+          </button>
         </div>
 
         {/* Right side — links */}
@@ -92,7 +95,7 @@ export default function Contact() {
 
       {/* Footer bar */}
       <div className={`contact__footer contact__wipe-lr contact__delay-5 ${r}`}>
-        <span className="contact__footer-text">© 2025 Gagan CM</span>
+        <span className="contact__footer-text">© {new Date().getFullYear()} Gagan CM</span>
         <span className="contact__footer-text">Boston, MA</span>
         <span className="contact__footer-text">Built with React + Vite</span>
       </div>

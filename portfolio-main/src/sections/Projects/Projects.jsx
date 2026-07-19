@@ -15,7 +15,8 @@ export default function Projects({ onCategoryClick }) {
   const { categories: sanityCategories, loading } = useCategories()
 
   // Use Sanity data when available, fallback otherwise
-  const categories = sanityCategories.length > 0 ? sanityCategories : FALLBACK_CATEGORIES
+  const live = sanityCategories.length > 0
+  const categories = live ? sanityCategories : FALLBACK_CATEGORIES
 
   // Prefetch all category data into cache (fire-and-forget)
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function Projects({ onCategoryClick }) {
       ([entry]) => {
         if (entry.isIntersecting) setRevealed(true)
       },
-      { rootMargin: '-30% 0px -70% 0px', threshold: 0 }
+      { rootMargin: '0px 0px -20% 0px', threshold: 0 }
     )
     obs.observe(sectionRef.current)
     return () => obs.disconnect()
@@ -54,7 +55,7 @@ export default function Projects({ onCategoryClick }) {
                 <span className="projects__tab-desc">{cat.subtitle}</span>
               </div>
               <div className="projects__tab-right">
-                <span className="projects__tab-count">{cat.count} Projects</span>
+                <span className="projects__tab-count">{live ? `${cat.count} Projects` : 'Explore'}</span>
                 <span className="projects__tab-arrow">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                     <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>

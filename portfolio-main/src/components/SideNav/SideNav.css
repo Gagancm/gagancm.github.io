@@ -26,13 +26,51 @@
 /* ── Small sliding rectangle indicator ── */
 .sidenav__indicator {
   position: absolute;
+  top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, 15px);
   width: 8px;
   height: 5px;
   background: var(--color-bg);
   transition: none;
   pointer-events: none;
+  will-change: transform;
+}
+
+/* ── Section label chip (shows on hover / drag / first-visit pulse) ── */
+.sidenav__label {
+  position: absolute;
+  top: 0;
+  right: 22px;
+  transform: translateY(15px);
+  background: #000;
+  color: var(--color-bg, #F40C3F);
+  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.sidenav:hover .sidenav__label,
+.sidenav--dragging .sidenav__label,
+.sidenav--pulse .sidenav__label {
+  opacity: 1;
+}
+
+.sidenav--pulse .sidenav__indicator {
+  animation: sidenavPulse 1.2s ease-in-out 3;
+}
+
+@keyframes sidenavPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 12, 63, 0.7); }
+  50%      { box-shadow: 0 0 0 6px rgba(244, 12, 63, 0); }
 }
 
 /* ── Responsive ── */

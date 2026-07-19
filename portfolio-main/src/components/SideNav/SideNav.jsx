@@ -4,9 +4,11 @@ import './SideNav.css'
 const sections = [
   { id: 'hero-nav', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'about2', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'testimonials', label: 'Testimonials' },
+  { id: 'contact', label: 'Contact' },
 ]
 
 /* Find the topmost visible scroll container (highest z-layer first) */
@@ -24,12 +26,25 @@ function getActiveContainer() {
 }
 
 export default function SideNav() {
-  const [scrollPercent, setScrollPercent] = useState(0)
   const [dragging, setDragging] = useState(false)
+  const [pulse, setPulse] = useState(false)
   const trackRef = useRef(null)
+  const indicatorRef = useRef(null)
+  const labelRef = useRef(null)
   const draggingRef = useRef(false)
   const dragStartY = useRef(0)
   const didDrag = useRef(false)
+
+  // One-time discoverability hint: pulse the indicator + show the label
+  useEffect(() => {
+    if (localStorage.getItem('sidenavHinted')) return
+    setPulse(true)
+    const t = setTimeout(() => {
+      setPulse(false)
+      localStorage.setItem('sidenavHinted', '1')
+    }, 5000)
+    return () => clearTimeout(t)
+  }, [])
 
   const getScrollInfo = useCallback(() => {
     const container = getActiveContainer()
@@ -45,6 +60,23 @@ export default function SideNav() {
     return { container: null, scrollTop: window.scrollY, totalHeight: docHeight - window.innerHeight }
   }, [])
 
+  // Writes indicator position straight to the DOM (transform only, no React
+  // re-render per scroll frame)
+  const positionIndicator = useCallback((pct) => {
+    const track = trackRef.current
+    const indicator = indicatorRef.current
+    if (!track || !indicator) return
+    const y = 15 + pct * (track.clientHeight - 30)
+    indicator.style.transform = `translate(-50%, ${y}px)`
+
+    const label = labelRef.current
+    if (label) {
+      const idx = Math.max(0, Math.min(sections.length - 1, Math.floor(pct * sections.length)))
+      if (label.textContent !== sections[idx].label) label.textContent = sections[idx].label
+      label.style.transform = `translateY(${y - 8}px)`
+    }
+  }, [])
+
   const scrollToPercent = useCallback((clientY) => {
     const track = trackRef.current
     if (!track) return
@@ -55,45 +87,38 @@ export default function SideNav() {
     if (container) {
       container.scrollTop = target
     } else {
-      window.scrollTo({ top: target })
+      // 'instant' so the global smooth scroll-behavior can't lag behind the pointer
+      window.scrollTo({ top: target, behavior: 'instant' })
     }
-    setScrollPercent(pct)
-  }, [getScrollInfo])
+    positionIndicator(pct)
+  }, [getScrollInfo, positionIndicator])
 
-  // Listen to scroll on both window and overlay containers
+  // One capturing scroll listener covers window AND overlay containers
+  // (scroll doesn't bubble, but it does capture), rAF-throttled.
   useEffect(() => {
+    let rafId = 0
+
     const update = () => {
+      rafId = 0
       if (draggingRef.current) return
       const { scrollTop, totalHeight } = getScrollInfo()
-      setScrollPercent(totalHeight > 0 ? scrollTop / totalHeight : 0)
+      positionIndicator(totalHeight > 0 ? scrollTop / totalHeight : 0)
     }
 
-    // Watch for container changes via MutationObserver
-    let currentContainer = null
-
-    const attachListener = () => {
-      const container = getActiveContainer()
-      if (container !== currentContainer) {
-        if (currentContainer) currentContainer.removeEventListener('scroll', update)
-        currentContainer = container
-        if (currentContainer) currentContainer.addEventListener('scroll', update, { passive: true })
-        update()
-      }
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(update)
     }
 
-    const observer = new MutationObserver(attachListener)
-    observer.observe(document.body, { childList: true, subtree: true })
-
-    window.addEventListener('scroll', update, { passive: true })
-    attachListener()
+    window.addEventListener('scroll', schedule, { passive: true, capture: true })
+    window.addEventListener('resize', schedule, { passive: true })
     update()
 
     return () => {
-      window.removeEventListener('scroll', update)
-      if (currentContainer) currentContainer.removeEventListener('scroll', update)
-      observer.disconnect()
+      window.removeEventListener('scroll', schedule, { capture: true })
+      window.removeEventListener('resize', schedule)
+      if (rafId) cancelAnimationFrame(rafId)
     }
-  }, [getScrollInfo])
+  }, [getScrollInfo, positionIndicator])
 
   // Drag handlers
   useEffect(() => {
@@ -156,11 +181,9 @@ export default function SideNav() {
     document.body.style.userSelect = 'none'
   }
 
-  const indicatorTop = `calc(15px + ${scrollPercent} * (100% - 30px))`
-
   return (
     <nav
-      className={`sidenav ${dragging ? 'sidenav--dragging' : ''}`}
+      className={`sidenav ${dragging ? 'sidenav--dragging' : ''} ${pulse ? 'sidenav--pulse' : ''}`}
       aria-label="Section navigation"
     >
       <div
@@ -169,7 +192,8 @@ export default function SideNav() {
         onMouseDown={handleTrackMouseDown}
         onTouchStart={handleTrackMouseDown}
       >
-        <div className="sidenav__indicator" style={{ top: indicatorTop }} />
+        <div className="sidenav__label" ref={labelRef} aria-hidden="true" />
+        <div className="sidenav__indicator" ref={indicatorRef} />
       </div>
     </nav>
   )

@@ -187,6 +187,7 @@ export default function Experience() {
   const curtainRef = useRef(null)
   const contentRef = useRef(null)
   const sectionRef = useRef(null)
+  const faceInnerRef = useRef(null)
 
   useEffect(() => {
     return () => forceUnlock()
@@ -199,39 +200,32 @@ export default function Experience() {
     setExpanded(prev => ({ ...prev, [i]: !prev[i] }))
   }
 
+  // Auto-expand when a group's top enters the upper 45% of the viewport.
+  // Edge-triggered (IO), so it can't fight a manual close the way the old
+  // per-frame scroll handler could.
   useEffect(() => {
-    const onScroll = () => {
-      if (manualRef.current) return
-      const vh = window.innerHeight || 800
-      const threshold = vh * 0.45
-      setExpanded(prev => {
-        const next = { ...prev }
-        let changed = false
-        for (let i = 0; i < groupRefs.current.length; i++) {
-          const el = groupRefs.current[i]
-          if (!el) continue
-          const top = el.getBoundingClientRect().top
-          if (top < threshold && !next[i]) {
-            next[i] = true
-            changed = true
-            // Fire confetti in the right-side space
-            if (!confettiTriggered.current[i]) {
-              confettiTriggered.current[i] = true
-              const rect = el.getBoundingClientRect()
-              const rightSpace = window.innerWidth - rect.right
-              const cx = rect.right + rightSpace * 0.4
-              const cy = rect.top + rect.height / 2
-              setTimeout(() => spawnConfetti(cx, cy), 500)
-            }
-          }
-        }
-        return changed ? next : prev
-      })
-    }
+    const els = groupRefs.current.filter(Boolean)
+    if (!els.length) return
 
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        const i = groupRefs.current.indexOf(entry.target)
+        if (i === -1) return
+        setExpanded(prev => (prev[i] ? prev : { ...prev, [i]: true }))
+        if (!confettiTriggered.current[i]) {
+          confettiTriggered.current[i] = true
+          const rect = entry.target.getBoundingClientRect()
+          const rightSpace = window.innerWidth - rect.right
+          const cx = rect.right + rightSpace * 0.4
+          const cy = rect.top + rect.height / 2
+          setTimeout(() => spawnConfetti(cx, cy), 500)
+        }
+      })
+    }, { rootMargin: '0px 0px -55% 0px', threshold: 0 })
+
+    els.forEach(el => obs.observe(el))
+    return () => obs.disconnect()
   }, [])
 
   const openDetail = (group) => {
@@ -243,9 +237,27 @@ export default function Experience() {
       const bottom = Math.max(0, window.innerHeight - rect.bottom)
       setPanelBounds({ top, bottom })
     }
+    // lockScroll sets body position:fixed, which resets window scroll and
+    // makes the sticky face jump back to its natural (way-off-screen) spot
+    // when opening from deep in the section. Measure where the face is now
+    // and pin it back there while the detail is open.
+    const faceInner = faceInnerRef.current
+    const facePreTop = faceInner ? faceInner.getBoundingClientRect().top : null
+
     setSelected(group)
     setDetailMounted(true)
     lockScroll()
+
+    if (faceInner && facePreTop !== null) {
+      requestAnimationFrame(() => {
+        const facePostTop = faceInner.getBoundingClientRect().top
+        const delta = facePreTop - facePostTop
+        if (Math.abs(delta) > 1) {
+          faceInner.style.transform = `translateY(calc(-50% + ${delta}px))`
+        }
+      })
+    }
+
     setTimeout(() => {
       const bar = curtainRef.current
       const content = contentRef.current
@@ -288,13 +300,26 @@ export default function Experience() {
       setDetailMounted(false)
       setSelected(null)
       unlockScroll()
+      // Scroll restored: let the sticky positioning take over again
+      if (faceInnerRef.current) faceInnerRef.current.style.transform = ''
     }, 700)
   }
+
+  // Escape closes the detail panel
+  useEffect(() => {
+    if (!detailMounted) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeDetail()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detailMounted])
 
   return (
     <section className="experience" id="experience" aria-label="Experience" ref={sectionRef}>
       <div className="experience__face" aria-hidden="true">
-        <div className="experience__face-inner">
+        <div className="experience__face-inner" ref={faceInnerRef}>
           <div className="experience__face-rays">
             <svg className="experience__face-rays-svg" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice">
               {Array.from({ length: 30 }, (_, i) => {
@@ -306,7 +331,7 @@ export default function Experience() {
                     key={i}
                     d={`M0,0 L${Math.cos(a1)*r},${Math.sin(a1)*r} L${Math.cos(a2)*r},${Math.sin(a2)*r} Z`}
                     fill="none"
-                    stroke="#000"
+                    stroke="currentColor"
                     strokeWidth="1.5"
                   />
                 );
@@ -331,7 +356,7 @@ export default function Experience() {
               );
             })}
           </div>
-          <img src="/faces/face.webp" alt="" className="experience__face-img" />
+          <img src="/faces/face.webp" alt="" className="experience__face-img" decoding="async" />
         </div>
       </div>
       <div className="experience__divider" />
@@ -394,6 +419,9 @@ export default function Experience() {
 
       {/* DETAIL PANEL — curtain wipe reveal */}
       {detailMounted && selected && (
+        <div className="experience__detail-backdrop" onClick={closeDetail} aria-hidden="true" />
+      )}
+      {detailMounted && selected && (
         <div className="experience__detail-panel" style={{ top: `${panelBounds.top}px`, bottom: `${panelBounds.bottom}px` }}>
           <div ref={contentRef} className="experience__detail-inner" style={{ clipPath: 'inset(0 100% 0 0)' }}>
             <motion.div
@@ -410,6 +438,7 @@ export default function Experience() {
                 <button type="button" className="experience__back" onClick={closeDetail}>
                   <span>← Back</span>
                 </button>
+                <span className="experience__detail-hint">ESC or click outside to close</span>
                 <motion.span
                   className="experience__detail-eyebrow"
                   initial={{ opacity: 0 }}

@@ -24,11 +24,11 @@ html, body {
   -ms-overflow-style: none;
   scrollbar-width: none;
   scroll-behavior: smooth;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
   cursor: none;
+  /* Backstop against sideways page panning on phones from absolutely
+     positioned hero elements. 'clip' (not 'hidden') so position: sticky
+     keeps working. */
+  overflow-x: clip;
 }
 
 body::-webkit-scrollbar {
@@ -63,6 +63,25 @@ button {
   cursor: none;
 }
 
+/* Visually hidden but readable by screen readers / SEO */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Keyboard focus ring (mouse clicks don't trigger :focus-visible) */
+:where(a, button, [role='button'], input, textarea):focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+}
+
 /* On touch / mobile devices, fall back to the native cursor
    and hide the custom cursor visuals. This keeps the desktop
    experience intact while avoiding odd behavior on phones. */
@@ -72,5 +91,23 @@ button {
   a,
   button {
     cursor: auto;
+  }
+}
+
+/* Reduced motion: collapse every animation and transition to its final
+   state instantly. The hero intro is skipped separately in Hero.jsx. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  html, body {
+    scroll-behavior: auto;
   }
 }

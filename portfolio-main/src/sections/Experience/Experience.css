@@ -67,13 +67,14 @@
   z-index: 0;
 }
 
-/* SVG outlines layer */
+/* SVG outlines layer (stroke uses currentColor so themes can recolor it) */
 .experience__face-rays-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  color: #000;
 }
 
 /* Outer clip — shapes the triangle, acts as hover target */
@@ -160,7 +161,7 @@
   overflow: hidden;
 }
 
-/* Black sweep pseudo — used by both hover and scroll-activated open */
+/* Black sweep pseudo — fires when the group EXPANDS and stays while open */
 .experience__company-btn::after {
   content: '';
   position: absolute;
@@ -171,11 +172,6 @@
   z-index: 0;
 }
 
-.experience__company-btn:hover::after {
-  clip-path: inset(0 0% 0 0);
-}
-
-/* Scroll-activated: black sweep stays permanently */
 .experience__group--open .experience__company-btn::after {
   clip-path: inset(0 0% 0 0);
 }
@@ -185,19 +181,26 @@
   z-index: 1;
 }
 
-.experience__company-btn:hover {
-  background: transparent;
+/* Hover on a closed row: quick light-bulb flicker, then back to normal */
+.experience__group:not(.experience__group--open) .experience__company-btn:hover {
+  animation: expBulbFlicker 0.7s ease-in-out;
 }
 
-/* Text color change on hover */
+@keyframes expBulbFlicker {
+  0%, 100% { opacity: 1; }
+  10% { opacity: 0.25; }
+  20% { opacity: 1; }
+  32% { opacity: 0.45; }
+  42% { opacity: 1; }
+  58% { opacity: 0.75; }
+  70% { opacity: 1; }
+}
+
+/* Text color flips only while the group is open */
 .experience__company-name {
   position: relative;
   z-index: 1;
   transition: color 0.3s ease;
-}
-
-.experience__company-btn:hover .experience__company-name {
-  color: var(--color-bg);
 }
 
 .experience__group--open .experience__company-name {
@@ -210,10 +213,6 @@
   display: flex;
   align-items: center;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.experience__company-btn:hover .experience__company-arrow svg path {
-  stroke: var(--color-bg);
 }
 
 .experience__group--open .experience__company-arrow {
@@ -278,13 +277,19 @@
   z-index: 0;
 }
 
-.experience__card:hover::after {
+/* White sweep fires as the group expands and stays while open */
+.experience__group--open .experience__card::after {
   clip-path: inset(0 0% 0 0);
 }
 
 .experience__card > * {
   position: relative;
   z-index: 1;
+}
+
+/* Hover: light-bulb flicker, then back to the open look */
+.experience__card:hover {
+  animation: expBulbFlicker 0.7s ease-in-out;
 }
 
 /* Number */
@@ -299,8 +304,8 @@
   transition: color 0.3s ease;
 }
 
-.experience__card:hover .experience__card-num {
-  color: rgba(0, 0, 0, 0.35);
+.experience__group--open .experience__card-num {
+  color: rgba(0, 0, 0, 0.55);
 }
 
 /* Info */
@@ -321,7 +326,7 @@
   transition: color 0.3s ease;
 }
 
-.experience__card:hover .experience__card-role {
+.experience__group--open .experience__card-role {
   color: var(--color-bg);
 }
 
@@ -335,7 +340,7 @@
   transition: color 0.3s ease;
 }
 
-.experience__card:hover .experience__card-period {
+.experience__group--open .experience__card-period {
   color: rgba(0, 0, 0, 0.7);
 }
 
@@ -375,11 +380,11 @@
   z-index: 0;
 }
 
-.experience__card:hover .experience__card-btn::before {
+.experience__group--open .experience__card-btn::before {
   clip-path: inset(0 0% 0 0);
 }
 
-.experience__card:hover .experience__card-btn {
+.experience__group--open .experience__card-btn {
   color: #fff;
   border-color: #000;
 }
@@ -393,12 +398,35 @@
 }
 
 /* ── Detail panel: locked to right of middle divider ── */
+/* Invisible backdrop over the left face area: clicking it closes the panel */
+.experience__detail-backdrop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(15px + 36%);
+  z-index: 99;
+  cursor: pointer;
+  background: transparent;
+}
+
 .experience__detail-panel {
   position: fixed;
   left: calc(15px + 36%);
   right: 15px;
   z-index: 100;
   overflow: hidden;
+}
+
+/* Exit hint next to the Back button */
+.experience__detail-hint {
+  margin-left: 1rem;
+  font-family: var(--font-condensed);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.45);
 }
 
 .experience__detail-inner {
@@ -511,7 +539,7 @@
   font-weight: 700;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(0, 0, 0, 0.65);
   margin-bottom: 0.75rem;
 }
 
@@ -539,7 +567,7 @@
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.35);
+  color: rgba(0, 0, 0, 0.55);
 }
 
 .experience__detail-meta-sep {
@@ -583,7 +611,7 @@
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.35);
+  color: rgba(0, 0, 0, 0.55);
 }
 
 /* ── Detail entries ── */
@@ -596,7 +624,7 @@
   border-bottom: var(--border-hard);
   padding: 0;
   margin: 0;
-  background: transparent;
+  background: #fff; /* white card: bullets and tags stay readable */
   position: relative;
   overflow: hidden;
 }
@@ -719,7 +747,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(0, 0, 0, 0.65);
   padding: 0.25rem 0.6rem;
   border: 1px solid rgba(0, 0, 0, 0.15);
   transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;

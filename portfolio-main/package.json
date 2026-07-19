@@ -13,7 +13,6 @@
     "@sanity/client": "^7.20.0",
     "@sanity/image-url": "^2.1.0",
     "framer-motion": "^12.34.0",
-    "qrcode-svg": "^1.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.13.2"

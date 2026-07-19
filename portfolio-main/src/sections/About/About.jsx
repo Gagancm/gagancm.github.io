@@ -67,8 +67,8 @@ const ROLES_DETAIL = [
   { role: 'UI/UX Designer', desc: 'Crafting pixel-perfect interfaces with Figma, Adobe CC & Blender.' },
   { role: 'Front-End Developer', desc: 'React, TypeScript, Vite — fast, accessible web experiences.' },
   { role: 'Software Engineer', desc: 'Full-stack with Node.js, Python/FastAPI, REST APIs.' },
-  { role: 'Cloud & DevOps', desc: 'AWS, Docker, Terraform, CI/CD pipelines.' },
-  { role: 'Cybersecurity', desc: 'Secure auth, OWASP practices, threat modeling.' },
+  { role: 'Cloud & DevOps Engineer', desc: 'AWS, Docker, Terraform, CI/CD pipelines.' },
+  { role: 'Cybersecurity Engineer', desc: 'Secure auth, OWASP practices, threat modeling.' },
 ]
 
 const CARDS = [
@@ -106,7 +106,7 @@ const CARDS = [
     num: '05', title: 'What I Do', category: 'Roles & Disciplines',
     brief: 'Design · Dev · Cloud · Security',
     overview: 'Wearing many hats — wearing them well.',
-    tags: ['UI/UX Designer', 'Front-End Dev', 'Software Engineer', 'DevOps', 'Cybersecurity'],
+    tags: ['UI/UX Designer', 'Front-End Developer', 'Software Engineer', 'Cloud & DevOps', 'Cybersecurity'],
     hasRoles: true,
   },
   {
@@ -215,7 +215,7 @@ function AboutRow({ card }) {
       ([entry]) => {
         if (entry.isIntersecting) setRevealed(true)
       },
-      { rootMargin: '-50% 0px -50% 0px', threshold: 0 }
+      { rootMargin: '-15% 0px -35% 0px', threshold: 0 }
     )
     obs.observe(el)
     return () => obs.disconnect()
@@ -272,7 +272,7 @@ export default function About() {
       {/* Character overlays column 1 */}
       <div className="about__character" aria-hidden="true">
         <div className="about__character-inner">
-          <img src="/about-character.webp" alt="" className="about__character__img" />
+          <img src="/about-character.webp" alt="" className="about__character__img" decoding="async" />
         </div>
       </div>
 

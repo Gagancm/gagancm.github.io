@@ -184,6 +184,7 @@
   font-size: clamp(32px, 3vw, 52px);
   word-wrap: break-word;
 }
+
 /* ── Logo (CREATIVE ✦ DEVELOPER) ── */
 .hero__logo {
   position: absolute;
@@ -206,6 +207,7 @@
 .hero__logo-creative,
 .hero__logo-developer {
   position: absolute;
+  pointer-events: auto; /* hover target for the rolling-text effect */
   font-size: clamp(72px, 11vw, 190px);
   font-family: var(--font-condensed);
   font-weight: 900;
@@ -255,6 +257,21 @@
   left: 50%;
   transform: translateX(-50%);
   top: 70%;
+}
+
+/* Positioning line under DEVELOPER; inherits theme color, reveals with it */
+.hero__logo-tagline {
+  display: block;
+  margin-top: 0.08em;
+  text-align: center;
+  font-family: var(--font-condensed);
+  font-size: clamp(11px, 1vw, 16px);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: inherit;
 }
 /* ── Bottom marquee strip ── */
 .hero__marquee-strip {
@@ -716,6 +733,12 @@
   background: #000;
 }
 
+/* Panel turns black on hover; invert the QR so its modules stay visible
+   (the SVG itself is transparent, its modules are black) */
+.hero__hire-card:hover .hero__hire-qr {
+  filter: invert(1);
+}
+
 /* QR image inside wrap */
 .hero__hire-square-white {
   position: absolute;
@@ -872,6 +895,12 @@
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* When the intro is skipped (reduced motion / returning visitor), the reveal
+   delays keyed to the 4.2s intro timeline would leave these invisible for
+   seconds. Snap them in quickly instead. */
+.intro-skipped .hero__chat-box { animation-delay: 0.2s; }
+.intro-skipped .hero__scroll-hint { animation-delay: 0.5s; }
 
 @keyframes heroScrollBounce {
   0%, 100% { transform: translateY(0); }
@@ -1682,145 +1711,5 @@
     font-size: 14px;
   }
 }
-/* ══════════════════════════════════════════════════════════════════════
-   MOBILE BEST-EXPERIENCE NOTICE
-   Full-screen overlay shown on first visit on phones (< 768px).
-   Blocks the hero intro until dismissed.
-   ══════════════════════════════════════════════════════════════════════ */
-
-.hero__mobile-notice {
-  position: fixed;
-  inset: 0;
-  z-index: 99998; /* just under frame border (99999) */
-  background: var(--color-bg, #F40C3F);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: env(safe-area-inset-top, 15px) env(safe-area-inset-right, 15px) env(safe-area-inset-bottom, 15px) env(safe-area-inset-left, 15px);
-  padding-top: max(30px, env(safe-area-inset-top, 15px));
-  box-sizing: border-box;
-}
-
-/* Wipe upward on dismiss */
-.hero__mobile-notice--exit {
-  animation: mobileNoticeExit 0.55s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-}
-
-@keyframes mobileNoticeExit {
-  from { clip-path: inset(0 0 0 0); }
-  to   { clip-path: inset(0 0 100% 0); }
-}
-
-.hero__mobile-notice-inner {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 2rem 0;
-}
-
-.hero__mobile-notice-eyebrow {
-  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.5);
-}
-
-.hero__mobile-notice-title {
-  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
-  font-size: clamp(3rem, 18vw, 5rem);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: #000;
-  margin: 0;
-}
-
-.hero__mobile-notice-desc {
-  font-family: var(--font-sans, 'Barlow', sans-serif);
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: rgba(0, 0, 0, 0.65);
-  margin: 0;
-  max-width: 340px;
-}
-
-/* Button — black fill wipe, bold condensed label */
-.hero__mobile-notice-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.75rem;
-  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #000;
-  background: transparent;
-  border: 2px solid #000;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  align-self: flex-start;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.hero__mobile-notice-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #000;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  z-index: 0;
-}
-
-.hero__mobile-notice-btn:active::after {
-  clip-path: inset(0 0% 0 0);
-}
-
-.hero__mobile-notice-btn > * {
-  position: relative;
-  z-index: 1;
-  transition: color 0.3s ease;
-}
-
-.hero__mobile-notice-btn:active > * {
-  color: var(--color-red, #F40C3F);
-}
-
-.hero__mobile-notice-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(0, 0, 0, 0.15);
-}
-
-.hero__mobile-notice-footer span {
-  font-family: var(--font-condensed, 'Barlow Condensed', sans-serif);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.35);
-}
-
-/* Dark theme adjustments */
-[data-theme="dark"] .hero__mobile-notice-title  { color: #fff; }
-[data-theme="dark"] .hero__mobile-notice-eyebrow { color: rgba(255,255,255,0.4); }
-[data-theme="dark"] .hero__mobile-notice-desc   { color: rgba(255,255,255,0.55); }
-[data-theme="dark"] .hero__mobile-notice-btn    { color: #fff; border-color: rgba(255,255,255,0.4); }
-[data-theme="dark"] .hero__mobile-notice-btn::after { background: #fff; }
-[data-theme="dark"] .hero__mobile-notice-btn:active > * { color: var(--color-red); }
-[data-theme="dark"] .hero__mobile-notice-footer { border-color: rgba(255,255,255,0.12); }
-[data-theme="dark"] .hero__mobile-notice-footer span { color: rgba(255,255,255,0.3); }
-
-/* Soft theme adjustments */
-[data-theme="soft"] .hero__mobile-notice-btn:active > * { color: var(--color-red); }
+/* Mobile best-experience interstitial removed 2026-07-17: the single
+   non-blocking toast in App.jsx (.mobile-banner) carries the message now. */

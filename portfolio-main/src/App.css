@@ -22,30 +22,35 @@
 }
 
 /* ── Mobile experience banner ── */
+/* Non-blocking bottom toast (the only mobile-experience message) */
 .mobile-banner {
   position: fixed;
-  inset: 0;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 999999;
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.85);
   animation: mobileBannerIn 0.5s ease both;
   cursor: pointer;
+  pointer-events: none;
 }
 
 .mobile-banner__inner {
+  pointer-events: auto;
+  background: #000;
+  border: 2px solid var(--color-red, #F40C3F);
   text-align: center;
-  padding: 32px 24px;
-  max-width: 320px;
+  padding: 12px 20px 10px;
+  max-width: 420px;
 }
 
 .mobile-banner__text {
   font-family: 'Covered By Your Grace', cursive;
-  font-size: 22px;
+  font-size: 18px;
   color: #F40C3F;
-  line-height: 1.4;
-  margin: 0 0 20px 0;
+  line-height: 1.35;
+  margin: 0 0 6px 0;
 }
 
 .mobile-banner__dismiss {
@@ -109,8 +114,8 @@
 
 /* Spacer between hero and about — gives scroll reveal room */
 .scroll-spacer {
-  height: 40vh;
-  height: 40svh;
+  height: 28vh;
+  height: 28svh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -118,6 +123,9 @@
   background: var(--color-bg, #F40C3F);
   border-top: 15px solid #000;
   border-bottom: 15px solid #000;
+  position: relative;
+  overflow: hidden; /* crowd canvas peeps clip at the spacer edges */
+  padding-bottom: 4.5rem; /* lifts the title above the crowd walking at the bottom */
 }
 
 .scroll-spacer--no-top-border {
@@ -132,13 +140,24 @@
 
 /* Red buffer spacer before experience — hides experience until wipe fires */
 .scroll-spacer--pre-exp {
-  height: 40vh;
+  height: 28vh;
   background: var(--color-bg, #F40C3F);
   position: relative;
   z-index: 3;
 }
 
+/* Title with subtitle beneath (original layout), floating above the crowd */
+.scroll-spacer__heading {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .about-header__title {
+  position: relative;
+  z-index: 1; /* above the crowd canvas */
   font-family: var(--font-condensed);
   font-size: clamp(3rem, 8vw, 5rem);
   font-weight: 900;
@@ -151,12 +170,14 @@
 }
 
 .about-header__subtitle {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-condensed);
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(0, 0, 0, 0.65);
   margin: 0;
 }
 
@@ -178,6 +199,17 @@
 }
 
 .snap-section--contact {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--color-bg, #F40C3F);
+  position: relative;
+}
+
+/* Content is taller than one viewport; fixed 100svh would let the section's
+   red background overflow and paint over the next scroll-spacer title */
+.snap-section--achievements,
+.snap-section--testimonials {
   height: auto;
   min-height: 100vh;
   min-height: 100svh;
@@ -246,21 +278,21 @@
 /* ── 1920px+ (FHD monitors / large screens) ── */
 @media (min-width: 1920px) {
   .scroll-spacer {
-    height: 45vh;
+    height: 30vh;
   }
 }
 
 /* ── 1536px - 1919px (Windows 1080p@125%, MacBook Pro 16") ── */
 @media (min-width: 1536px) and (max-width: 1919px) {
   .scroll-spacer {
-    height: 40vh;
+    height: 28vh;
   }
 }
 
 /* ── 1440px - 1535px (MacBook Air 15", MacBook Pro 14") ── */
 @media (min-width: 1440px) and (max-width: 1535px) {
   .scroll-spacer {
-    height: 38vh;
+    height: 26vh;
   }
 }
 
@@ -273,7 +305,7 @@
   }
 
   .scroll-spacer {
-    height: 35vh;
+    height: 25vh;
   }
 }
 
@@ -286,14 +318,14 @@
   }
 
   .scroll-spacer {
-    height: 32vh;
+    height: 24vh;
   }
 }
 
 /* ── 1280px - 1365px (MacBook Air 13" M1/M2/M3, MBP 13") ── */
 @media (min-width: 1280px) and (max-width: 1365px) {
   .scroll-spacer {
-    height: 34vh;
+    height: 25vh;
   }
 }
 
@@ -306,7 +338,7 @@
   }
 
   .scroll-spacer {
-    height: 35vh;
+    height: 25vh;
   }
 }
 
@@ -341,6 +373,7 @@
     height: 25svh;
     border-top-width: 10px;
     border-bottom-width: 10px;
+    padding-bottom: 3rem;
   }
 
   .section-divider {
@@ -421,6 +454,7 @@
     height: 15svh;
     border-top-width: 8px;
     border-bottom-width: 8px;
+    padding-bottom: 2rem;
   }
 
   .section-divider {
@@ -466,25 +500,34 @@
 [data-theme="dark"] .hero__marquee-track span { color: #fff; }
 
 /* ── Hero buttons — bg was var(--color-bg) which is now dark, swap to red ── */
-[data-theme="dark"] .hero__blog-box-bg          { background: var(--color-red); }
+/* Buttons keep the default look: bg follows the theme (near-black in dark).
+   Only text flips white; hover sweeps go red so they read on dark. */
 [data-theme="dark"] .hero__blog-box-text         { color: #fff; }
 [data-theme="dark"] .hero__blog-box-text-inverted { color: #fff; }
 
-[data-theme="dark"] .hero__hireme-box-bg         { background: var(--color-red); }
-
-[data-theme="dark"] .hero__hire-label-bg          { background: var(--color-red); }
-[data-theme="dark"] .hero__hire-square-bg         { background: var(--color-red); }
-[data-theme="dark"] .hero__hire-square-white      { background: var(--color-red); }
 [data-theme="dark"] .hero__hire-text              { color: #fff; }
 [data-theme="dark"] .hero__hire-text-inverted     { color: #fff; }
+/* QR square follows the theme bg like the other buttons; invert the
+   modules to white so the code stays visible on the dark bg */
+[data-theme="dark"] .hero__hire-qr                { filter: invert(1); }
 
-[data-theme="dark"] .hero__chat-box-bg            { background: var(--color-red); }
 [data-theme="dark"] .hero__chat-box-text          { color: #fff; }
 [data-theme="dark"] .hero__chat-box-text-inverted { color: #fff; }
+
+/* Hover sweeps were black (invisible on the dark bg), flip to red */
+[data-theme="dark"] .hero__blog-box-inner::after,
+[data-theme="dark"] .hero__chat-box-inner::after,
+[data-theme="dark"] .hero__hireme-box-inner::after,
+[data-theme="dark"] .hero__hire-label-bg::after   { background: var(--color-red); }
+[data-theme="dark"] .hero__hire-card:hover .hero__hire-square-bg,
+[data-theme="dark"] .hero__hire-card:hover .hero__hire-square-white { background: var(--color-red); }
 
 /* 3-dot indicator: white dots on dark bg */
 [data-theme="dark"] .hero__theme-dots:not(.hero__theme-dots--inverted) .hero__theme-dot         { border-color: rgba(255,255,255,0.5); }
 [data-theme="dark"] .hero__theme-dots:not(.hero__theme-dots--inverted) .hero__theme-dot--active { background: #fff; border-color: #fff; }
+/* Hover state: the sweep is red in dark, so the inverted dots must be white */
+[data-theme="dark"] .hero__theme-dots--inverted .hero__theme-dot         { border-color: rgba(255,255,255,0.75); }
+[data-theme="dark"] .hero__theme-dots--inverted .hero__theme-dot--active { background: #fff; border-color: #fff; }
 
 /* Scroll hint */
 [data-theme="dark"] .hero__scroll-hint-text  { color: #fff; }
@@ -497,6 +540,9 @@
 [data-theme="dark"] .about__cell-brief { color: rgba(255,255,255,0.85); }
 /* Star burst particles: black by default, red in dark mode */
 [data-theme="dark"] .about__star-particle { color: var(--color-red); }
+/* About detail cells: elevated dark panel (lighter surface = elevation),
+   distinct from the page bg without spending the red accent budget */
+[data-theme="dark"] .about__cell--detail::before { background: #1a1a1a; }
 
 /* ── Cursor ── */
 [data-theme="dark"] .cursor-dot { background: #fff; }
@@ -514,6 +560,7 @@
 [data-theme="dark"] .chatbot__header-dot               { background: var(--color-red); }
 [data-theme="dark"] .chatbot__header-title             { color: var(--color-red); }
 [data-theme="dark"] .chatbot__close                    { color: var(--color-red); }
+[data-theme="dark"] .chatbot__expand                   { color: var(--color-red); }
 [data-theme="dark"] .chatbot__msg-bubble               { color: #fff; border-color: rgba(255,255,255,0.2); }
 [data-theme="dark"] .chatbot__msg--bot .chatbot__msg-bubble  { background: rgba(255,255,255,0.07); }
 [data-theme="dark"] .chatbot__msg--user .chatbot__msg-bubble { background: var(--color-red); color: #fff; border-color: var(--color-red); }
@@ -524,38 +571,46 @@
 
 /* ── Experience section ── */
 [data-theme="dark"] .experience__company-btn              { color: #fff; }
-/* Company button sweep: white so animation is visible on dark bg */
-[data-theme="dark"] .experience__company-btn::after       { background: #fff; }
-[data-theme="dark"] .experience__company-btn:hover .experience__company-name        { color: var(--color-red); }
+/* Open header: BLACK bar + red name; role cards below sweep WHITE + red title.
+   Two distinct surfaces so the open group doesn't read as one white mass. */
+[data-theme="dark"] .experience__company-btn::after       { background: #000; }
 [data-theme="dark"] .experience__group--open .experience__company-name              { color: var(--color-red); }
-[data-theme="dark"] .experience__company-btn:hover .experience__company-arrow svg path { stroke: var(--color-red); }
 [data-theme="dark"] .experience__group--open .experience__company-arrow svg path    { stroke: var(--color-red); }
 /* Card view btn: needs white border to be visible */
 [data-theme="dark"] .experience__card-btn                 { border-color: rgba(255,255,255,0.35); }
-[data-theme="dark"] .experience__card:hover .experience__card-btn { border-color: #000; }
-[data-theme="dark"] .experience__card:hover .experience__card-role { color: var(--color-red); }
+[data-theme="dark"] .experience__group--open .experience__card-btn { border-color: #000; }
+[data-theme="dark"] .experience__group--open .experience__card-role { color: var(--color-red); }
 [data-theme="dark"] .experience__card-role                { color: #fff; }
-/* Face wedge overlay: red tint instead of black-on-black */
-[data-theme="dark"] .experience__face-wedge               { background: rgba(244,12,63,0.18); }
+/* Open cards sit on the white sweep: meta text must go dark */
+[data-theme="dark"] .experience__group--open .experience__card-num    { color: rgba(0,0,0,0.55); }
+[data-theme="dark"] .experience__group--open .experience__card-period { color: rgba(0,0,0,0.7); }
+/* Face wedge overlay: subtle white tint instead of black-on-black */
+[data-theme="dark"] .experience__face-wedge               { background: rgba(255,255,255,0.1); }
+/* Ray lines behind the bust: neutral white lines (30% bucket, not accent) */
+[data-theme="dark"] .experience__face-rays-svg            { color: rgba(255, 255, 255, 0.75); }
 [data-theme="dark"] .experience__card-num                 { color: rgba(255,255,255,0.55); }
 [data-theme="dark"] .experience__card-period              { color: rgba(255,255,255,0.65); }
 [data-theme="dark"] .experience__card-btn                 { color: #fff; }
 [data-theme="dark"] .experience__detail-watermark         { color: rgba(255,255,255,0.05); }
 [data-theme="dark"] .experience__back                     { color: #fff; }
-[data-theme="dark"] .experience__back:hover span          { color: var(--color-red); }
+[data-theme="dark"] .experience__back::before             { background: var(--color-red); }
+[data-theme="dark"] .experience__back:hover span          { color: #fff; }
 [data-theme="dark"] .experience__detail-eyebrow           { color: rgba(255,255,255,0.45); }
 [data-theme="dark"] .experience__detail-company           { color: #fff; }
 [data-theme="dark"] .experience__detail-count             { color: rgba(255,255,255,0.35); }
 [data-theme="dark"] .experience__detail-metric-value      { color: #fff; }
 [data-theme="dark"] .experience__detail-metric-label      { color: rgba(255,255,255,0.35); }
-[data-theme="dark"] .experience__detail-num               { color: rgba(255,255,255,0.07); }
-[data-theme="dark"] .experience__detail-role              { color: #fff; }
-[data-theme="dark"] .experience__detail-period            { color: rgba(255,255,255,0.4); }
-[data-theme="dark"] .experience__detail-type              { color: rgba(255,255,255,0.3); }
-[data-theme="dark"] .experience__detail-tag               { color: rgba(255,255,255,0.45); }
-[data-theme="dark"] .experience__detail-item p            { color: rgba(255,255,255,0.65); }
+/* Detail entries are white cards in every theme: keep their text dark */
+[data-theme="dark"] .experience__detail-num               { color: rgba(0,0,0,0.08); }
+[data-theme="dark"] .experience__detail-role              { color: #000; }
+[data-theme="dark"] .experience__detail-period            { color: rgba(0,0,0,0.4); }
+[data-theme="dark"] .experience__detail-type              { color: rgba(0,0,0,0.35); }
+[data-theme="dark"] .experience__detail-tag               { color: rgba(0,0,0,0.55); }
+[data-theme="dark"] .experience__detail-item p            { color: rgba(0,0,0,0.7); }
+[data-theme="dark"] .experience__detail-hint              { color: rgba(255,255,255,0.45); }
 [data-theme="dark"] .experience__detail-footer-text       { color: rgba(255,255,255,0.25); }
-[data-theme="dark"] .experience__detail-entry:hover .experience__detail-role { color: var(--color-red); }
+[data-theme="dark"] .experience__detail-entry::after      { background: var(--color-red); }
+[data-theme="dark"] .experience__detail-entry:hover .experience__detail-role { color: #fff; }
 
 /* ── Projects section ── */
 [data-theme="dark"] .projects__tab        { color: #fff; }
@@ -612,13 +667,14 @@
 [data-theme="dark"] .dpage__inner { scrollbar-color: rgba(244,12,63,0.4) rgba(255,255,255,0.05); }
 
 /* Filters — white sweep, red text on active */
-[data-theme="dark"] .dpage__filter                  { color: rgba(255,255,255,0.4); }
+[data-theme="dark"] .dpage__filter                  { color: rgba(255,255,255,0.6); }
 [data-theme="dark"] .dpage__filter::after           { background: #fff; }
 [data-theme="dark"] .dpage__filter:hover,
 [data-theme="dark"] .dpage__filter--active          { color: var(--color-red); }
 
 /* Cards — default state: white text on dark bg, red on action */
 [data-theme="dark"] .dpage__card-image              { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.06); }
+[data-theme="dark"] .dpage__card-image-num          { color: rgba(255,255,255,0.12); }
 [data-theme="dark"] .dpage__card-num                { color: rgba(255,255,255,0.18); }
 [data-theme="dark"] .dpage__card-category           { color: var(--color-red); border-color: rgba(244,12,63,0.25); }
 [data-theme="dark"] .dpage__card-year               { color: rgba(255,255,255,0.25); }
@@ -685,6 +741,9 @@
 [data-theme="soft"] .about-header__title    { color: #1a1a1a; }
 [data-theme="soft"] .about-header__subtitle { color: rgba(26, 26, 26, 0.5); }
 
+/* Soft: open experience cards are white; --color-bg (cream) text vanishes */
+[data-theme="soft"] .experience__group--open .experience__card-role { color: #1a1a1a; }
+
 /* ── Soft: Design / Detail pages — red accents on cream bg ── */
 [data-theme="soft"] .dpage__eyebrow                 { color: var(--color-red); }
 [data-theme="soft"] .dpage__meta-sep                { background: var(--color-red); opacity: 0.35; }
@@ -707,3 +766,50 @@
 /* Soft: sidebar buttons use red accent */
 [data-theme="soft"] .pdetail__sidebar-btn:hover     { border-color: var(--color-red); color: var(--color-red); }
 [data-theme="soft"] .pdetail__sidebar-btn--appreciate:hover { border-color: var(--color-red); background: var(--color-red); color: #fff; }
+
+/* ── Dark: Testimonials (white cards like Experience role cards) ── */
+[data-theme="dark"] .testimonials__card:hover   { box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.9); }
+[data-theme="dark"] .testimonials__card::before { background: var(--color-red); }
+[data-theme="dark"] .testimonials__avatar       { background: var(--color-red); color: #000; }
+[data-theme="dark"] .testimonials__stars        { color: var(--color-red); }
+
+/* ── Dark: Achievements (elevated main card; stats/decisions stay white) ── */
+[data-theme="dark"] .achievements__card       { background: #1a1a1a; }
+[data-theme="dark"] .achievements__badge      { background: var(--color-red); color: #fff; }
+[data-theme="dark"] .achievements__card:hover { box-shadow: 8px 8px 0 rgba(255, 255, 255, 0.9); }
+[data-theme="dark"] .achievements__stat:hover { box-shadow: 6px 6px 0 rgba(255, 255, 255, 0.9); }
+[data-theme="dark"] .achievements__chip:hover { background: var(--color-red); color: #fff; }
+[data-theme="dark"] .achievements__decisions-list li::before,
+[data-theme="dark"] .achievements__photo-empty-star { color: var(--color-red); }
+
+/* ── Dark: big borders and dividers stay BLACK in every theme (user rule).
+   Only the intro sweep bar goes red so the wipe reads on the dark bg. ── */
+[data-theme="dark"] .hero__char-wipe-bar  { background: var(--color-red); }
+
+/* ── Dark: thin hairlines take the theme accent, matching the
+   testimonials/achievements card treatment ── */
+[data-theme="dark"] .chatbot                 { border-color: rgba(255, 255, 255, 0.5); }
+[data-theme="dark"] .chatbot__header         { border-bottom-color: rgba(255, 255, 255, 0.5); }
+[data-theme="dark"] .chatbot__input-wrap     { border-top-color: rgba(255, 255, 255, 0.35); }
+[data-theme="dark"] .chatbot__send           { border-left-color: rgba(255, 255, 255, 0.35); }
+[data-theme="dark"] .hero__blog-box-inner,
+[data-theme="dark"] .hero__chat-box-inner,
+[data-theme="dark"] .hero__hireme-box-inner,
+[data-theme="dark"] .hero__hire-card-inner   { border-color: rgba(255, 255, 255, 0.7); }
+[data-theme="dark"] .experience__detail-type,
+[data-theme="dark"] .experience__detail-tag  { border-color: rgba(0, 0, 0, 0.25); }
+[data-theme="dark"] .experience__detail-item { border-bottom-color: rgba(0, 0, 0, 0.1); }
+[data-theme="dark"] .dpage__card-image       { border-bottom-color: rgba(255, 255, 255, 0.2); }
+[data-theme="dark"] .dpage__card-category,
+[data-theme="dark"] .dpage__card-tag,
+[data-theme="dark"] .pdetail__hero-tag       { border-color: rgba(255, 255, 255, 0.3); }
+[data-theme="dark"] .pdetail__bottom-link    { border-bottom-color: rgba(255, 255, 255, 0.35); }
+[data-theme="dark"] .pdetail__footer         { border-top-color: rgba(255, 255, 255, 0.2); }
+
+/* ── Dark: chatbot quick actions ── */
+[data-theme="dark"] .chatbot__quick           { border-color: rgba(255,255,255,0.2); }
+[data-theme="dark"] .chatbot__quick-btn       { color: #fff; border-color: rgba(255,255,255,0.35); }
+[data-theme="dark"] .chatbot__quick-btn:hover { background: var(--color-red); border-color: var(--color-red); color: #fff; }
+
+/* ── Dark: sidenav label chip ── */
+[data-theme="dark"] .sidenav__label { background: var(--color-red); color: #000; }

@@ -26,6 +26,13 @@ const EASE_SMOOTH = 'cubic-bezier(0.65, 0, 0.35, 1)'
 export function skipHeroIntro(refs) {
   const { bar, content, marquee, blog, theme, hire, creative, star, developer, name } = refs
 
+  // Page-load skip (reduced motion / returning visitor): let CSS drop the long
+  // chat-box and scroll-hint reveal delays. Not added on the mid-intro
+  // fast-complete path (_hasRun true) so running animations don't restart.
+  if (!_hasRun && typeof document !== 'undefined') {
+    document.documentElement.classList.add('intro-skipped')
+  }
+
   if (content) { content.style.transition = 'none'; content.style.clipPath = 'inset(0 0 0 0)' }
   if (refs.bg) { refs.bg.style.transition = 'none'; refs.bg.style.clipPath = 'inset(0 0 0 0)' }
   if (bar)     { bar.style.transition = 'none'; bar.style.opacity = '0' }

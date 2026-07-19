@@ -1,0 +1,207 @@
+.msgpage {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--color-bg);
+  padding: 5rem 2rem 6rem;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.msgpage__inner {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: msgpageIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes msgpageIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msgpage__back {
+  align-self: flex-start;
+  font-family: var(--font-condensed);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  background: transparent;
+  border: var(--border-hard);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.msgpage__back:hover {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.msgpage__eyebrow {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-top: 1rem;
+}
+
+.msgpage__title {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.msgpage__desc {
+  margin: 0 0 1rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  max-width: 46ch;
+}
+
+.msgpage__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.msgpage__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.msgpage__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.msgpage__label {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.msgpage__input {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--color-text);
+  background: transparent;
+  border: var(--border-hard);
+  border-radius: 0;
+  padding: 0.75rem 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.msgpage__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+
+.msgpage__input:focus {
+  border-color: var(--color-red);
+}
+
+.msgpage__textarea {
+  resize: vertical;
+  min-height: 140px;
+}
+
+.msgpage__error {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--color-text);
+  border: var(--border-hard);
+  border-left: 6px solid var(--color-red);
+  padding: 0.6rem 0.9rem;
+}
+
+.msgpage__submit {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  background: transparent;
+  border: var(--border-hard);
+  padding: 0.85rem 1.5rem;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, opacity 0.2s ease;
+}
+
+.msgpage__submit:hover:not(:disabled) {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.msgpage__submit:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Sent state */
+.msgpage__done {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: var(--border-hard);
+  padding: 2rem;
+}
+
+.msgpage__done-star {
+  font-size: 2rem;
+  color: var(--color-red);
+}
+
+.msgpage__done-title {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.msgpage__done-text {
+  margin: 0 0 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+  .msgpage {
+    padding: 4rem 1.25rem 5rem;
+  }
+
+  .msgpage__row {
+    grid-template-columns: 1fr;
+  }
+}
