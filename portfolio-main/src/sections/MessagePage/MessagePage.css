@@ -131,6 +131,107 @@
 .msgpage__textarea {
   resize: vertical;
   min-height: 140px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Peeking anonymous buddy ── */
+.msgpage__field--message {
+  margin-top: 1.5rem;
+}
+
+.msgpage__ta-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.msgpage__peek {
+  position: absolute;
+  bottom: calc(100% - 3px);
+  right: 1.25rem;
+  width: 104px;
+  height: 66px;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--color-text);
+}
+
+.msgpage__peek-svg {
+  position: absolute;
+  bottom: -5px;
+  right: 4px;
+  display: block;
+  animation:
+    peekIn 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,
+    peekBob 4.5s 1.4s ease-in-out infinite;
+}
+
+@keyframes peekIn {
+  from { transform: translateY(80px); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes peekBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(3px); }
+}
+
+.msgpage__peek-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: peekBlink 6s 3s ease-in-out infinite;
+}
+
+@keyframes peekBlink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97%           { transform: scaleY(0.08); }
+}
+
+.msgpage__peek-pupils {
+  transition: opacity 0.2s ease;
+}
+
+.msgpage__peek-hand {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.msgpage__ta-wrap--covering .msgpage__peek-hand--l { transform: translate(11px, -24px) rotate(-6deg); }
+.msgpage__ta-wrap--covering .msgpage__peek-hand--r { transform: translate(-11px, -24px) rotate(6deg); }
+.msgpage__ta-wrap--covering .msgpage__peek-pupils  { opacity: 0; }
+
+.msgpage__peek-chip {
+  position: absolute;
+  bottom: calc(100% + 20px);
+  right: calc(1.25rem + 112px);
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: var(--border-hard);
+  padding: 0.25rem 0.55rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.msgpage__ta-wrap--covering .msgpage__peek-chip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msgpage__peek-svg,
+  .msgpage__peek-eyes {
+    animation: none;
+  }
 }
 
 .msgpage__error {

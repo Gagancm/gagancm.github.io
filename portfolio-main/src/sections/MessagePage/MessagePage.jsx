@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTheme } from '../../ThemeContext'
 import './MessagePage.css'
@@ -18,10 +18,36 @@ export default function MessagePage({ onBack }) {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [covering, setCovering] = useState(false)
+  const pupilsRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
+
+  // Peek buddy's pupils track the cursor while it isn't covering its eyes
+  useEffect(() => {
+    if (covering) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const onMove = (e) => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const g = pupilsRef.current
+        if (!g || !g.ownerSVGElement) return
+        const rect = g.ownerSVGElement.getBoundingClientRect()
+        const dx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / (window.innerWidth / 2)))
+        const dy = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / (window.innerHeight / 2)))
+        g.style.transform = `translate(${dx * 3}px, ${dy * 2.5}px)`
+      })
+    }
+    window.addEventListener('mousemove', onMove, { passive: true })
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [covering])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -112,17 +138,48 @@ export default function MessagePage({ onBack }) {
                 />
               </label>
             </div>
-            <label className="msgpage__field">
+            <label className="msgpage__field msgpage__field--message">
               <span className="msgpage__label">Message</span>
-              <textarea
-                className="msgpage__input msgpage__textarea"
-                placeholder="Write anything..."
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                required
-                rows={7}
-                maxLength={4000}
-              />
+              <div className={`msgpage__ta-wrap ${covering ? 'msgpage__ta-wrap--covering' : ''}`}>
+                {/* Anonymous buddy peeking over the message box; covers its
+                    eyes while you type so your secrets stay secret */}
+                <div className="msgpage__peek" aria-hidden="true">
+                  <svg className="msgpage__peek-svg" viewBox="0 0 120 84" width="96" height="67">
+                    <path d="M12 84 C12 30 32 14 60 14 C88 14 108 30 108 84 Z" fill="currentColor" />
+                    <text x="60" y="33" textAnchor="middle" fontSize="13" fill="var(--color-red)">✦</text>
+                    <g className="msgpage__peek-eyes">
+                      <circle cx="44" cy="52" r="8" fill="var(--color-bg)" />
+                      <circle cx="76" cy="52" r="8" fill="var(--color-bg)" />
+                      <g ref={pupilsRef} className="msgpage__peek-pupils" fill="currentColor">
+                        <circle cx="44" cy="52" r="3.4" />
+                        <circle cx="76" cy="52" r="3.4" />
+                      </g>
+                    </g>
+                    <g className="msgpage__peek-hand msgpage__peek-hand--l" fill="currentColor" stroke="var(--color-bg)" strokeWidth="1.6">
+                      <rect x="22" y="68" width="6" height="16" rx="3" />
+                      <rect x="30" y="66" width="6" height="18" rx="3" />
+                      <rect x="38" y="68" width="6" height="16" rx="3" />
+                    </g>
+                    <g className="msgpage__peek-hand msgpage__peek-hand--r" fill="currentColor" stroke="var(--color-bg)" strokeWidth="1.6">
+                      <rect x="76" y="68" width="6" height="16" rx="3" />
+                      <rect x="84" y="66" width="6" height="18" rx="3" />
+                      <rect x="92" y="68" width="6" height="16" rx="3" />
+                    </g>
+                  </svg>
+                </div>
+                <span className="msgpage__peek-chip">Not reading. Promise.</span>
+                <textarea
+                  className="msgpage__input msgpage__textarea"
+                  placeholder="Write anything..."
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  onFocus={() => setCovering(true)}
+                  onBlur={() => setCovering(false)}
+                  required
+                  rows={7}
+                  maxLength={4000}
+                />
+              </div>
             </label>
 
             {status === 'error' && (
