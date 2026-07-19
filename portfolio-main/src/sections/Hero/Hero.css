@@ -888,6 +888,8 @@
 }
 
 .hero__scroll-hint-arrow {
+  /* black in every theme, like the text — sits on the light clouds bg */
+  color: #000;
   animation: heroScrollBounce 1.5s ease-in-out infinite;
 }
 

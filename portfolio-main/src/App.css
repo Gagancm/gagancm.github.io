@@ -529,9 +529,12 @@
 [data-theme="dark"] .hero__theme-dots--inverted .hero__theme-dot         { border-color: rgba(255,255,255,0.75); }
 [data-theme="dark"] .hero__theme-dots--inverted .hero__theme-dot--active { background: #fff; border-color: #fff; }
 
-/* Scroll hint */
-[data-theme="dark"] .hero__scroll-hint-text  { color: #fff; }
-[data-theme="dark"] .hero__scroll-hint-arrow { color: #fff; }
+/* Scroll hint stays black in all themes — it sits on the light clouds bg */
+
+/* Hero art per theme: Hero.jsx swaps the hands (fresco / marble renders);
+   the cloud background swaps here */
+[data-theme="dark"] .hero__bg { background-image: url('/background-dark.webp'); }
+[data-theme="soft"] .hero__bg { background-image: url('/background-white.webp'); }
 
 /* ── About section cell text ── */
 [data-theme="dark"] .about__cell-title { color: #fff; }

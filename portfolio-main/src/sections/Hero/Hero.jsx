@@ -3,6 +3,9 @@ import { runHeroIntro, skipHeroIntro } from '../../lib/heroIntro'
 import { useTheme, THEME_MODES } from '../../ThemeContext'
 import './Hero.css'
 
+/* Theme-specific hand art: bold keeps the fresco, dark/soft use marble renders */
+const HAND_SRC = { bold: '/hand.webp', dark: '/hand-dark.webp', soft: '/hand-white.webp' }
+
 /* ── Letter shuffle animation (wodniack.dev style) ── */
 const SHUFFLE_INTERVAL = 4000
 const ANIM_DURATION = 800
@@ -105,6 +108,12 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
   }
 
   const { theme } = useTheme()
+
+  // Preload the theme hand + background variants so cycling swaps instantly
+  useEffect(() => {
+    const variants = [...Object.values(HAND_SRC), '/background-dark.webp', '/background-white.webp']
+    variants.forEach(src => { const img = new Image(); img.src = src })
+  }, [])
 
   const [showThemeTooltip, setShowThemeTooltip] = useState(false)
   const [tooltipMsg, setTooltipMsg] = useState('')
@@ -393,7 +402,7 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
         <div className="hero__char-wipe-panel">
           <div ref={heroCharContentRef} className="hero__char-wipe-content">
             <div className={`hero__character-wrap hero-mask-item ${heroReady ? 'hero-reveal' : ''}`} ref={charWrapRef}>
-              <img className="hero__hands" src="/hand.webp" alt="" />
+              <img className="hero__hands" src={HAND_SRC[theme] || '/hand.webp'} alt="" />
             </div>
           </div>
           <div ref={heroBarRef} className="hero__char-wipe-bar" />
