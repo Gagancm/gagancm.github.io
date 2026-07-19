@@ -190,6 +190,18 @@ function App() {
     navigate(`/${id}`)
   }, [navigate])
 
+  // Back from /message lands on the Contact section, not the hero
+  const handleMessageBack = useCallback(() => {
+    sessionStorage.setItem('heroScrolledAway', '1')
+    setReturningHome(true)
+    navigate('/')
+    setTimeout(() => {
+      const el = document.getElementById('contact')
+      if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' })
+      setReturningHome(false)
+    }, 120)
+  }, [navigate])
+
   // Scroll to top when navigating to home
   useEffect(() => {
     if (location.pathname === '/') {
@@ -255,7 +267,7 @@ function App() {
                 onChatClick={handleChatToggle}
               />
             } />
-            <Route path="/message" element={<MessagePage />} />
+            <Route path="/message" element={<MessagePage onBack={handleMessageBack} />} />
             <Route path="/:category" element={
               <Suspense fallback={<div className="page-loader" />}>
                 <DesignPage

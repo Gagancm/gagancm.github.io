@@ -59,13 +59,13 @@ const TOOLS_DESIGN = [
 
 const EDU_LIST = [
   { school: 'Northeastern University, Boston', degree: 'Masters in Computer Software Engineering', year: '2024–Present' },
-  { school: 'B.I.E.T, India', degree: 'B.E. in Mechanical Engineering', year: '2018–2022' },
+  { school: 'B.I.E.T, India', degree: 'B.E. in Mechanical Engineering', year: '2017–2021' },
   { school: 'Google UX Design Certificate', degree: 'Coursera', year: '2023' },
 ]
 
 const ROLES_DETAIL = [
   { role: 'UI/UX Designer', desc: 'Crafting pixel-perfect interfaces with Figma, Adobe CC & Blender.' },
-  { role: 'Front-End Developer', desc: 'React, TypeScript, Vite — fast, accessible web experiences.' },
+  { role: 'Front-End Developer', desc: 'React, TypeScript, Vite for fast, accessible web experiences.' },
   { role: 'Software Engineer', desc: 'Full-stack with Node.js, Python/FastAPI, REST APIs.' },
   { role: 'Cloud & DevOps Engineer', desc: 'AWS, Docker, Terraform, CI/CD pipelines.' },
   { role: 'Cybersecurity Engineer', desc: 'Secure auth, OWASP practices, threat modeling.' },
@@ -77,7 +77,7 @@ const CARDS = [
     brief: 'UI/UX Designer & Full-Stack Developer',
     overview: 'UI/UX Designer & Full-Stack Developer',
     tags: ['3+ Years Experience', 'MS @ Northeastern', 'Boston, MA'],
-    description: 'Building intuitive digital experiences — from wireframe to production — while keeping security at the core.',
+    description: 'Building intuitive digital experiences from wireframe to production, with security at the core.',
   },
   {
     num: '02', title: 'Design Skills', category: "I'm always developing my skills",
@@ -98,14 +98,14 @@ const CARDS = [
   {
     num: '04', title: 'Education', category: 'Academic Background',
     brief: 'Northeastern · BIET · Google UX',
-    overview: 'University student — 2nd semester of Masters.',
+    overview: 'Masters student at Northeastern, graduating Dec 2026.',
     tags: ['Computer Software Eng', 'Mechanical Eng', 'Google UX Cert'],
     hasEdu: true,
   },
   {
     num: '05', title: 'What I Do', category: 'Roles & Disciplines',
     brief: 'Design · Dev · Cloud · Security',
-    overview: 'Wearing many hats — wearing them well.',
+    overview: 'Wearing many hats, wearing them well.',
     tags: ['UI/UX Designer', 'Front-End Developer', 'Software Engineer', 'Cloud & DevOps', 'Cybersecurity'],
     hasRoles: true,
   },

@@ -386,7 +386,7 @@ const Hero = memo(function Hero({ heroReady, onBlogClick, onHireMeClick, onTheme
             {'DEVELOPER'.split('').map((ch, i) => (
               <span key={i} className="hero__letter"><span className="hero__letter-inner">{ch}</span></span>
             ))}
-            <span className="hero__logo-tagline">Designer-Engineer in Boston · React · Cloud · Security</span>
+            <span className="hero__logo-tagline">Designer-Engineer · React · Cloud · Security</span>
           </div>
         </div>
 

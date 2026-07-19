@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTheme } from '../../ThemeContext'
 import './MessagePage.css'
 
 /*
@@ -9,8 +10,10 @@ import './MessagePage.css'
  */
 const ENDPOINT = 'https://formsubmit.co/ajax/cm.g@northeastern.edu'
 
-export default function MessagePage() {
+export default function MessagePage({ onBack }) {
   const navigate = useNavigate()
+  const { theme, cycleTheme } = useTheme()
+  const handleBack = onBack || (() => navigate('/'))
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
@@ -50,9 +53,19 @@ export default function MessagePage() {
   return (
     <section className="msgpage" aria-label="Send a message">
       <div className="msgpage__inner">
-        <button type="button" className="msgpage__back" onClick={() => navigate('/')}>
-          <span>← Back</span>
-        </button>
+        <div className="msgpage__topbar">
+          <button type="button" className="msgpage__back" onClick={handleBack}>
+            <span>← Back</span>
+          </button>
+          <button
+            type="button"
+            className="msgpage__back msgpage__theme"
+            onClick={cycleTheme}
+            aria-label="Switch color theme"
+          >
+            <span>✦ {theme}</span>
+          </button>
+        </div>
 
         <span className="msgpage__eyebrow">✦ No sign-in. Anonymous is fine.</span>
         <h1 className="msgpage__title">Send a<br />Message</h1>
@@ -69,8 +82,8 @@ export default function MessagePage() {
               Thanks for writing. Gagan reads everything.
               {email.trim() ? ' He will reply to your email.' : ''}
             </p>
-            <button type="button" className="msgpage__submit" onClick={() => navigate('/')}>
-              <span>Back to home</span>
+            <button type="button" className="msgpage__submit" onClick={handleBack}>
+              <span>Back to contact</span>
             </button>
           </div>
         ) : (
