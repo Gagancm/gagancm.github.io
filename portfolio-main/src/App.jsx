@@ -148,7 +148,7 @@ function App() {
   const handleBlogClick = useCallback(() => {
     sessionStorage.removeItem('heroScrolledAway')
     // from=portfolio triggers the blog's entrance reveal; theme carries over
-    setWipeTarget({ type: 'external', url: `https://overgeared.me/blog?from=portfolio&theme=${theme}` })
+    setWipeTarget({ type: 'external', url: `https://overgeared.me/?from=portfolio&theme=${theme}` })
   }, [theme])
 
   const handleHireMeClick = useCallback(() => {
