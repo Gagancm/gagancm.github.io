@@ -5,12 +5,12 @@
 <header class="p-header js-header">
   {{!-- Horizontal bar --}}
   <div class="p-header__bar">
-    {{!-- Left: Blog button (46×100) --}}
-    <a href="https://gagancm.me" class="p-header__btn p-header__btn--blog js-wipe-link">
+    {{!-- Left: Portfolio button (46×100) — mirrors the portfolio's BLOG button --}}
+    <a href="https://gagancm.github.io" class="p-header__btn p-header__btn--blog js-wipe-link js-portfolio-link">
       <div class="p-header__btn-bg"></div>
       <div class="p-header__btn-wipe"></div>
-      <span class="p-header__btn-text">Website</span>
-      <span class="p-header__btn-text-inv">Website</span>
+      <span class="p-header__btn-text">Portfolio</span>
+      <span class="p-header__btn-text-inv">Portfolio</span>
     </a>
 
     {{!-- Theme toggle (46×100) --}}
@@ -51,22 +51,10 @@
       </nav>
     </div>
 
-    {{!-- Search button (46×100, same style as theme toggle) --}}
-    <button class="p-header__btn p-header__btn--search js-open-custom-search" aria-label="Search">
-      <div class="p-header__btn-bg"></div>
-      <div class="p-header__btn-wipe"></div>
-      <svg class="p-header__theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="5.5"/>
-        <line x1="15.5" y1="15.5" x2="20" y2="20"/>
-      </svg>
-      <svg class="p-header__theme-icon-inv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="5.5"/>
-        <line x1="15.5" y1="15.5" x2="20" y2="20"/>
-      </svg>
-    </button>
+    {{!-- No search button: Ctrl/Cmd+K opens the search palette --}}
 
     {{!-- Right: Hire Me (46px) + QR (94px) = 140×100 matching Version2 --}}
-    <a href="mailto:gagancm04@gmail.com" class="p-header__hire">
+    <a href="mailto:cm.g@northeastern.edu" class="p-header__hire">
       <div class="p-header__hire-label">
         <div class="p-header__btn-bg"></div>
         <div class="p-header__btn-wipe"></div>

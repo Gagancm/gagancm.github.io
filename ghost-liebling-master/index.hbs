@@ -18,6 +18,7 @@
 <main class="main-wrap">
   {{!-- Hero --}}
   {{> hero background=@site.cover_image}}
+  <img class="p-hero-hands" src="{{asset "images/hand.webp"}}" alt="" aria-hidden="true">
   <div class="m-hero__content" data-animate="fade-down">
     <h1 class="m-hero-title bigger">{{@site.title}}</h1>
     {{#if @site.description}}
@@ -83,6 +84,9 @@
         {{#foreach posts limit="1"}}
           <article class="p-post-card p-post-card--side {{#if feature_image}}p-post-card--has-image{{/if}}">
             <a href="{{url}}" class="p-post-card__link">
+              {{#if featured}}
+                <span class="p-post-card__star" title="Featured" aria-label="Featured">★</span>
+              {{/if}}
               {{#if feature_image}}
                 <div class="p-post-card__image">
                   <img src="{{img_url feature_image size="m"}}" alt="{{title}}" loading="lazy">
@@ -117,6 +121,9 @@
         {{#foreach posts from="2"}}
           <article class="p-post-card {{#if feature_image}}p-post-card--has-image{{/if}}">
             <a href="{{url}}" class="p-post-card__link">
+              {{#if featured}}
+                <span class="p-post-card__star" title="Featured" aria-label="Featured">★</span>
+              {{/if}}
               {{#if feature_image}}
                 <div class="p-post-card__image">
                   <img src="{{img_url feature_image size="m"}}" alt="{{title}}" loading="lazy">
@@ -149,6 +156,12 @@
     </div>
 
     {{pagination}}
+  </div>
+
+  {{!-- Walking crowd band (matches the portfolio scroll spacers) --}}
+  <div class="p-crowd-band" aria-hidden="true">
+    <h2 class="p-crowd-band__title">Thanks for scrolling</h2>
+    <canvas class="p-crowd-canvas" id="crowd-canvas" data-src="{{asset "images/all-peeps.png"}}"></canvas>
   </div>
 </main>
 

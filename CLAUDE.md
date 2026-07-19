@@ -1,3 +1,9 @@
+You (Fable) are the orchestrator. Plan, decompose, synthesize.  
+Reasoning-heavy phases → deep-reasoner  
+Mechanical work → fast-worker  
+Codex (/codex:rescue --background) is a cracked engineer on par with deep-reasoner, from a different perspective. Treat as a peer, not a reviewer.  
+High-stakes decisions: task Opus + Codex on the same problem in parallel, synthesize the best of both, without showing either the other's answer. Keep your own context lean.
+
 # Portfolio Project — Claude Context
 
 ## Project Overview
@@ -98,7 +104,7 @@ All sections (About2, Contact, Skills, Projects) use the same pattern:
 - `forceUnlock()` for cleanup on unmount
 
 ## Known Issues
-- "Bad delay" on section clip-path animations (About2, Contact, Skills, Projects, Hero) — transition-delay values may be too slow. Deferred to fix later.
+- "Bad delay" on section clip-path reveals: FIXED 2026-07-16 (earlier IO rootMargins, 0.55s wipes with cubic-bezier(0.22,1,0.36,1), tighter staggers)
 
 ### App.jsx DOM Structure
 ```
@@ -115,6 +121,12 @@ All sections (About2, Contact, Skills, Projects) use the same pattern:
     .snap-section--experience (Experience)
     .scroll-spacer (Projects title)
     .snap-section--projects (Projects)
+    .scroll-spacer (Achievements title)
+    .snap-section--achievements (Achievements, placeholder data in src/data/achievements.js)
+    .scroll-spacer (Testimonials title)
+    .snap-section--testimonials (Testimonials, placeholder data in src/data/testimonials.js)
+    .scroll-spacer (Contact title)
+    .snap-section--contact (Contact)
 ```
 
 ## Ghost Blog Retheme (`ghost-liebling-master/`)
@@ -172,9 +184,9 @@ portfolio-main/
 │   ├── lib/scrollManager.js      # Body scroll lock (position:fixed pattern)
 │   ├── sections/Hero/            # Hero section (main landing)
 │   ├── sections/About/           # About section (grid layout, sticky character + zig-zag cards)
-│   ├── sections/About2/          # About section alt (bio, roles — not active)
 │   ├── sections/Contact/         # Contact section
-│   ├── sections/Skills/          # Skills grid (2x2 cards)
+│   ├── sections/Achievements/    # Achievements (award card, stat tiles, key decisions; data in src/data/achievements.js)
+│   ├── sections/Testimonials/    # Testimonials (quote card grid; data in src/data/testimonials.js)
 │   ├── sections/Projects/        # Projects deck (scroll-reveal stacked cards, black/red theme)
 │   ├── sections/Experience/      # Experience scroll-driven accordion + curtain wipe detail panel + face.png
 │   ├── sections/DesignPage/      # Design showcase page

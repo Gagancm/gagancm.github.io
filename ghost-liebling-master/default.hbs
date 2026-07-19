@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{@site.locale}}">
   <head>
     {{!-- Document Settings --}}
@@ -70,13 +70,14 @@
         font-family: 'Barlow Condensed', sans-serif !important;
       }
 
-      /* Phase 1: Color system — Dark theme (primary) */
+      /* Phase 1: Color system — Dark theme (synced to portfolio: #0f0f0f bg,
+         elevated #1a1a1a surfaces, red as accent) */
       [data-theme="dark"] {
-        --background-color: #000;
+        --background-color: #0f0f0f;
         --primary-foreground-color: rgba(255,255,255,0.8);
         --secondary-foreground-color: #fff;
         --primary-subtle-color: #F40C3F;
-        --secondary-subtle-color: #111;
+        --secondary-subtle-color: #1a1a1a;
         --titles-color: #fff;
         --link-color: #F40C3F;
         --primary-border-color: rgba(255,255,255,0.12);
@@ -157,7 +158,7 @@
       .p-page-wipe {
         position: fixed;
         inset: 0;
-        background: #111;
+        background: #000;
         z-index: 999999;
         pointer-events: none;
         clip-path: inset(0 100% 0 0);
@@ -213,34 +214,36 @@
         --header-menu-gradient-second-color: rgba(244,12,63,0.65);
       }
 
-      /* Phase 3: Horizontal top bar (matches Version2 hero bar) */
+      /* Phase 3 (reworked): floating corner buttons, matching the portfolio
+         hero exactly — no full-width bar */
+      /* Absolute (not fixed): buttons live at the top of the page and scroll
+         away while reading, exactly like the portfolio hero corner buttons */
       .p-header {
-        position: fixed !important;
+        position: absolute !important;
         top: 0 !important;
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
         z-index: 99999 !important;
         margin: 0 !important;
-        padding: 14px 15px 0 15px !important;
+        padding: 0 !important;
         background: none !important;
         transition: none !important;
         transform: none !important;
         box-sizing: border-box !important;
+        pointer-events: none;
       }
 
       .p-header__bar {
-        display: flex;
-        height: 100px;
+        display: block;
+        height: 0;
         border: none;
-        border-bottom: 1px solid var(--nav-border);
-        background: var(--nav-bg);
-        box-sizing: border-box;
-        overflow: hidden;
+        background: transparent;
+        overflow: visible;
         margin: 0;
         width: 100%;
-        background: var(--nav-btn-bg);
       }
+      .p-header__bar > * { pointer-events: auto; }
 
       /* Shared button base — 46×100 matching Version2 */
       .p-header__btn {
@@ -323,19 +326,6 @@
       .p-header__btn--theme {
         border-right: 1px solid var(--nav-border);
       }
-      /* Search button — left divider (before Hire Me) */
-      .p-header__btn--search {
-        border-left: 1px solid var(--nav-border);
-        visibility: visible !important;
-        cursor: pointer;
-      }
-      .p-header__btn--search:hover .p-header__btn-wipe {
-        clip-path: inset(0 0% 0 0);
-      }
-      .p-header__btn--search:hover .p-header__theme-icon-inv {
-        clip-path: inset(0 0% 0 0);
-      }
-
       /* Theme toggle icon — 25×25 matching Version2 */
       .p-header__theme-icon,
       .p-header__theme-icon-inv {
@@ -431,7 +421,8 @@
         position: relative;
         width: 46px;
         height: 100%;
-        border-left: 1px solid var(--nav-border);
+        /* No border-left: the outer .p-header__hire box already draws that
+           edge, doubling up made the left line 2px */
         border-right: 1px solid var(--nav-border);
         box-sizing: border-box;
         overflow: hidden;
@@ -457,48 +448,15 @@
         pointer-events: none;
       }
 
-      /* Phase 4: Sticky marquee strip (matches Version2) */
-      .p-marquee-strip {
-        position: sticky;
-        top: 114px; /* 14px frame + 100px navbar */
-        height: 68px;
-        background: #000;
-        overflow: hidden;
-        z-index: 100;
-        cursor: pointer;
-        user-select: none;
-        display: flex;
-        align-items: center;
-        margin-top: -1px; /* close gap with element above */
-      }
-      .p-marquee-track {
-        display: flex;
-        white-space: nowrap;
-        animation: p-marquee 36s linear infinite;
-      }
-      .p-marquee-track span {
-        display: inline-flex;
-        align-items: center;
-        height: 68px;
-        font-family: 'Barlow Condensed', sans-serif;
-        font-size: 22px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--background-color);
-        flex-shrink: 0;
-      }
-      @keyframes p-marquee {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-      }
-
       /* Hide Headroom behavior & all old Liebling header/nav */
       .headroom--unpinned { transform: none !important; }
       .m-header { display: none !important; }
-      .m-menu__main .m-nav,
-      .m-menu__main .l-wrapper { display: none !important; }
-      .p-header .m-menu { display: none !important; visibility: hidden !important; }
+      /* Desktop only: on mobile the slide-out menu (below) needs these nodes */
+      @media (min-width: 769px) {
+        .m-menu__main .m-nav,
+        .m-menu__main .l-wrapper { display: none !important; }
+        .p-header .m-menu { display: none !important; visibility: hidden !important; }
+      }
       /* Kill any leftover nav rendered outside our header */
       body > .m-header,
       body > header:not(.p-header) { display: none !important; }
@@ -508,8 +466,6 @@
 
       /* Responsive: 769-1023 */
       @media (max-width: 1023px) and (min-width: 769px) {
-        .p-marquee-strip { top: 90px; height: 56px; } /* 10px frame + 80px navbar */
-        .p-marquee-track span { height: 56px; font-size: 18px; }
         .p-header { padding: 10px 10px 0 10px !important; }
         .p-header__bar { height: 80px; }
         .p-header__btn { width: 40px; }
@@ -519,12 +475,6 @@
         .p-header__hire-label { width: 40px; }
         .p-header__hire-qr { width: 70px; }
         .p-header__nav-link { font-size: 14px; }
-      }
-
-      /* Marquee mobile: below mobile topbar */
-      @media (max-width: 768px) {
-        .p-marquee-strip { top: 0; height: 50px; }
-        .p-marquee-track span { height: 50px; font-size: 16px; }
       }
 
       /* Mobile: show topbar, hide bar */
@@ -561,6 +511,8 @@
           background: #000 !important;
           z-index: 200001 !important;
         }
+        .m-menu__main .m-nav,
+        .m-menu__main .l-wrapper { display: block !important; }
         .m-menu.opened {
           opacity: 1 !important;
           visibility: visible !important;
@@ -678,7 +630,12 @@
         transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
       .p-featured-card {
+        /* Exactly one container width per slide: with only min-width, a long
+           title grew the slide to max-content and broke the translateX step */
+        flex: 0 0 100%;
+        width: 100%;
         min-width: 100%;
+        max-width: 100%;
         flex-shrink: 0;
         overflow: hidden;
         position: relative;
@@ -1118,25 +1075,196 @@
         .p-featured-card__image { height: 180px; }
       }
 
+      /* Floating corner layout (portfolio hero geometry) */
+      .p-header__btn--blog,
+      .p-header__btn--theme {
+        position: absolute;
+        top: 13px;
+        height: 100px;
+        border: 1px solid var(--nav-border);
+        box-sizing: border-box;
+      }
+      .p-header__btn--blog  { left: 13px; }
+      .p-header__btn--theme { left: 58px; }
+      /* PORTFOLIO is 9 letters: smaller than BLOG's 18px so it fits the 100px box */
+      .p-header__btn--blog .p-header__btn-text,
+      .p-header__btn--blog .p-header__btn-text-inv {
+        font-size: 14px;
+        letter-spacing: 0.16em;
+        font-weight: 500;
+      }
+
+      .p-header__hire {
+        position: absolute;
+        top: 13px;
+        right: 13px;
+        height: 100px;
+        border: 1px solid var(--nav-border);
+        box-sizing: border-box;
+      }
+
+      /* Nav links float top-center with no strip behind them */
+      .p-header__center {
+        position: absolute;
+        top: 38px;
+        left: 50%;
+        transform: translateX(-50%);
+        flex: none !important;
+        background: transparent !important;
+        overflow: visible !important;
+        height: auto !important;
+        width: auto !important;
+      }
+      .p-header__nav {
+        padding: 0 !important;
+        height: auto !important;
+      }
+
+      /* Home hero = portfolio hero: renaissance clouds bg + floating hands.
+         Same art in every theme, black text on it (matches the portfolio) */
+      .home-template .m-hero {
+        background: url({{asset "images/background.webp"}}) center / cover no-repeat !important;
+      }
+      /* .bigger variants included so these outrank the dark-theme overrides */
+      .home-template .m-hero .m-hero-title,
+      .home-template .m-hero .m-hero-title.bigger { color: #000 !important; }
+      .home-template .m-hero .m-hero-description,
+      .home-template .m-hero .m-hero-description.bigger { color: rgba(0,0,0,0.75) !important; }
+      .p-hero-hands {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        /* Full bleed: arms reach both edges like the portfolio hero */
+        width: 100%;
+        pointer-events: none;
+        z-index: 1;
+        animation: p-hands-float 4s ease-in-out infinite;
+      }
+      @keyframes p-hands-float {
+        0%, 100% { transform: translate(-50%, -50%); }
+        50% { transform: translate(-50%, calc(-50% - 14px)); }
+      }
+      .m-hero__content { position: relative; z-index: 2; }
+      @media (max-width: 768px) {
+        .p-hero-hands { width: 160%; }
+      }
+
+      /* Rolling-letter hero title (ported from the portfolio hero).
+         clip-path instead of overflow:hidden so italic overhangs survive */
+      .m-hero-title .p-letter {
+        display: inline-block;
+        position: relative;
+        vertical-align: bottom;
+        clip-path: inset(0 -0.15em);
+      }
+      .m-hero-title .p-letter-inner { display: block; }
+
+      /* Custom cursor dot (ported from the portfolio) */
+      @media (hover: hover) and (pointer: fine) {
+        body, a, button { cursor: none; }
+      }
+      .p-cursor-dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        border-radius: 50%;
+        background: #000;
+        pointer-events: none;
+        z-index: 999999;
+        will-change: transform;
+        transition: opacity 0.3s ease;
+        opacity: 0;
+      }
+      [data-theme="dark"] .p-cursor-dot { background: #fff; }
+      @media (any-pointer: coarse) {
+        .p-cursor-dot { display: none !important; }
+      }
+
+      /* Walking crowd band above the footer (portfolio scroll-spacer style).
+         Border stays black in all themes (site rule for big borders) */
+      .p-crowd-band {
+        position: relative;
+        height: 38vh;
+        min-height: 260px;
+        overflow: hidden;
+        border-top: 15px solid #000;
+        /* Bottom bar too, like the portfolio spacers: peeps' feet get cropped
+           by it so they read as walking behind the black bar */
+        border-bottom: 15px solid #000;
+        background: var(--background-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /* The footer's red border-top would slip a red strip under the crowd's
+         feet on home; the band's own black bar replaces it there */
+      .home-template .m-footer { border-top: 0 !important; }
+      .p-crowd-band__title {
+        margin: 0;
+        font-family: 'Barlow Condensed', sans-serif;
+        font-weight: 900;
+        font-style: italic;
+        font-size: clamp(44px, 7vw, 110px);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--titles-color);
+        z-index: 1;
+      }
+      .p-crowd-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        pointer-events: none;
+      }
+      @media (max-width: 1023px) {
+        .p-crowd-band { border-top-width: 10px; border-bottom-width: 10px; }
+      }
+      @media (max-width: 480px) {
+        .p-crowd-band { border-top-width: 8px; border-bottom-width: 8px; height: 30vh; min-height: 200px; }
+        .p-crowd-band__title { font-size: clamp(32px, 9vw, 44px); }
+      }
+
       /* Phase 5: Hero section restyle (matches Version2) */
       .m-hero {
         background-color: #F40C3F !important;
-        min-height: 50vh !important;
-        padding: 180px 0 75px !important; /* clears fixed navbar + marquee */
+        min-height: 34vh !important;
+        padding: 150px 0 55px !important; /* clears the floating corner buttons */
         position: relative;
         overflow: hidden;
       }
-      .m-hero.with-picture {
-        background-color: #000 !important;
+      /* Home only: no cover banner, the hero is the clouds statement.
+         Posts/tags/pages DO show their feature image as a cover band */
+      .home-template .m-hero .m-hero__picture {
+        display: none !important;
       }
-      .m-hero.with-picture .m-hero__picture {
-        opacity: 0.5;
+      .m-hero.with-picture {
+        background-color: #000 !important; /* behind the 70%-opacity cover */
+      }
+      /* White text over cover images (tag/page heroes hold their title) */
+      .m-hero.with-picture .m-hero-title,
+      .m-hero.with-picture .m-hero-title.bigger {
+        color: #fff !important;
+      }
+      .m-hero.with-picture .m-hero-description,
+      .m-hero.with-picture .m-hero-description.bigger {
+        color: rgba(255,255,255,0.85) !important;
       }
       /* Post/page hero: tighter, no huge min-height */
       .m-hero.in-post,
       .m-hero.with-picture.in-post {
         min-height: auto !important;
         padding: 120px 0 0 !important;
+      }
+      /* Pages that hide their title (beta editor toggle): just clear the buttons */
+      .m-hero.p-hero--bare {
+        min-height: auto !important;
+        padding: 130px 0 20px !important;
       }
       .m-hero.no-picture.in-post {
         min-height: auto !important;
@@ -1150,25 +1278,25 @@
       .m-hero.revealed .m-hero__content {
         clip-path: inset(0 0 0 0);
       }
-      /* Title */
+      /* Title — black on the red hero, like the portfolio spacer titles */
       .m-hero-title,
       .m-hero-title.bigger {
         font-family: 'Barlow Condensed', sans-serif !important;
         font-weight: 900 !important;
         font-style: italic;
         text-transform: uppercase;
-        color: #fff !important;
-        font-size: clamp(48px, 8vw, 120px) !important;
+        color: #000 !important;
+        font-size: clamp(48px, 8vw, 110px) !important;
         letter-spacing: 0.02em !important;
         line-height: 1.05 !important;
-        margin-bottom: 20px !important;
+        margin-bottom: 16px !important;
       }
       /* Description */
       .m-hero-description,
       .m-hero-description.bigger {
         font-family: 'Barlow', sans-serif !important;
-        font-size: clamp(16px, 2vw, 22px) !important;
-        color: rgba(255,255,255,0.85) !important;
+        font-size: clamp(16px, 2vw, 20px) !important;
+        color: rgba(0,0,0,0.75) !important;
         line-height: 1.4 !important;
         max-width: 600px;
         margin-left: auto;
@@ -1681,6 +1809,141 @@
         [data-theme="dark"] .l-grid.centered > *:nth-child(odd) .m-article-card {
           border-right: 2px solid #333 !important;
         }
+      }
+
+      /* ============================================
+         Recommended-for-you cards: simple stable layout.
+         The archive-grid card styles above (featured 55/45 split, black-wipe
+         hover with inverted text) collapse inside the narrow swiper slides,
+         so everything is reset in this scope.
+         ============================================ */
+      .m-recommended .m-article-card,
+      .m-recommended .m-article-card.featured {
+        flex-direction: column !important;
+        min-height: 0 !important;
+        height: 100%;
+      }
+      .m-recommended .m-article-card::after { display: none !important; }
+      .m-recommended .m-article-card .m-article-card__picture {
+        width: 100% !important;
+        height: 170px !important;
+        border-right: none !important;
+      }
+      .m-recommended .m-article-card.no-picture .m-article-card__picture {
+        height: 60px !important;
+      }
+      .m-recommended .m-article-card .m-article-card__info {
+        width: 100% !important;
+      }
+      /* Liebling absolutely positions the tag expecting 48px info padding;
+         here it flows as a normal chip above the title instead */
+      .m-recommended .m-article-card .m-article-card__tag {
+        position: static !important;
+        margin-bottom: 8px;
+      }
+      .m-recommended .m-article-card .m-article-card__title {
+        font-size: 1.35rem !important;
+        font-style: normal !important;
+      }
+      /* Hover: no wipe here, so text must keep its readable colors */
+      .m-recommended .m-article-card:hover .m-article-card__title { color: #000 !important; }
+      .m-recommended .m-article-card:hover .m-article-card__tag {
+        color: rgba(0,0,0,0.4) !important;
+        border-color: rgba(0,0,0,0.15) !important;
+      }
+      .m-recommended .m-article-card:hover .m-article-card__timestamp,
+      .m-recommended .m-article-card:hover .m-article-card__timestamp span {
+        color: rgba(0,0,0,0.3) !important;
+      }
+      [data-theme="dark"] .m-recommended .m-article-card:hover .m-article-card__title { color: #fff !important; }
+      [data-theme="dark"] .m-recommended .m-article-card:hover .m-article-card__tag {
+        color: rgba(255,255,255,0.4) !important;
+        border-color: rgba(255,255,255,0.2) !important;
+      }
+      [data-theme="dark"] .m-recommended .m-article-card:hover .m-article-card__timestamp,
+      [data-theme="dark"] .m-recommended .m-article-card:hover .m-article-card__timestamp span {
+        color: rgba(255,255,255,0.35) !important;
+      }
+
+      /* Featured star on post cards (Liebling-style compact square) */
+      .p-post-card { position: relative; }
+      .p-post-card__star {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        color: #F40C3F;
+        font-size: 14px;
+        line-height: 1;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* Liebling's opacity-fade entrances are off: this theme has its own
+         clip-path reveals, and the fade kept 404/hero text invisible until
+         the animation ran */
+      :root { --show-fade-animation: 0; }
+
+      /* 404 page: unmistakable and on-theme */
+      .l-fullscreen {
+        min-height: 72vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 160px 20px 80px;
+      }
+      .l-fullscreen__content {
+        text-align: center;
+        max-width: 560px;
+      }
+      .m-404-title {
+        font-family: 'Barlow Condensed', sans-serif !important;
+        font-weight: 900 !important;
+        font-style: italic;
+        font-size: clamp(110px, 18vw, 230px) !important;
+        line-height: 1 !important;
+        margin: 0 0 8px !important;
+        color: var(--titles-color);
+      }
+      .m-404-subtitle {
+        font-family: 'Barlow Condensed', sans-serif !important;
+        font-weight: 700;
+        font-size: 20px !important;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--titles-color);
+        margin: 0 0 12px !important;
+      }
+      .m-404-text {
+        font-family: 'Barlow', sans-serif !important;
+        font-size: 15px !important;
+        color: var(--titles-color);
+        opacity: 0.65;
+        margin: 0 auto 28px !important;
+        max-width: 380px;
+      }
+      .l-fullscreen .m-button.outlined {
+        display: inline-block;
+        font-family: 'Barlow Condensed', sans-serif !important;
+        font-weight: 700;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--titles-color) !important;
+        background: transparent !important;
+        border: 2px solid var(--titles-color) !important;
+        border-radius: 0 !important;
+        padding: 14px 34px !important;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+      .l-fullscreen .m-button.outlined:hover {
+        background: var(--titles-color) !important;
+        color: var(--background-color) !important;
       }
 
       /* Phase 7: Scroll-triggered wipe reveals */
@@ -2301,17 +2564,17 @@
       .p-search {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.95);
-        backdrop-filter: blur(10px);
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(8px);
         z-index: 200000;
         opacity: 0;
         visibility: hidden;
-        transition: opacity 0.3s ease, visibility 0s 0.3s;
+        transition: opacity 0.25s ease, visibility 0s 0.25s;
       }
       .p-search.is-open {
         opacity: 1;
         visibility: visible;
-        transition: opacity 0.3s ease, visibility 0s 0s;
+        transition: opacity 0.25s ease, visibility 0s 0s;
       }
 
       .p-search__close {
@@ -2335,15 +2598,25 @@
         color: #000;
       }
 
+      /* Command-palette panel (Cmd/Ctrl+K pattern) */
       .p-search__content {
-        max-width: 600px;
-        margin: 0 auto;
-        padding: 140px 20px 50px;
+        max-width: 620px;
+        margin: 16vh auto 0;
+        padding: 0;
+        background: #0d0d0d;
+        border: 1.5px solid rgba(255,255,255,0.18);
+        border-top: 3px solid #F40C3F;
+        transform: translateY(10px);
+        transition: transform 0.25s ease;
+      }
+      .p-search.is-open .p-search__content {
+        transform: translateY(0);
       }
 
       .p-search__input-wrap {
         position: relative;
-        margin-bottom: 32px;
+        margin-bottom: 0;
+        border-bottom: 1.5px solid rgba(255,255,255,0.12);
       }
       .p-search__icon {
         position: absolute;
@@ -2355,31 +2628,44 @@
       }
       .p-search__input {
         width: 100%;
-        background: #111;
-        border: 1.5px solid rgba(255,255,255,0.15);
+        background: transparent;
+        border: none;
         color: #fff;
         font-family: 'Barlow Condensed', sans-serif;
         font-size: 18px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        padding: 16px 20px 16px 52px;
+        padding: 18px 70px 18px 52px;
         outline: none;
         box-sizing: border-box;
-        transition: border-color 0.2s ease;
       }
       .p-search__input::placeholder {
         color: rgba(255,255,255,0.25);
         text-transform: uppercase;
         letter-spacing: 0.1em;
       }
-      .p-search__input:focus {
-        border-color: #F40C3F;
+      .p-search__kbd {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: rgba(255,255,255,0.4);
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 3px 8px;
+        pointer-events: none;
       }
 
       .p-search__results {
         display: flex;
         flex-direction: column;
+        padding: 4px 20px;
+        max-height: 46vh;
+        overflow-y: auto;
       }
       .p-search__result {
         display: block;
@@ -2428,13 +2714,14 @@
         letter-spacing: 0.1em;
         color: rgba(255,255,255,0.35);
         text-align: center;
-        margin-top: 40px;
+        margin: 0;
+        padding: 28px 20px 32px;
       }
 
       @media (max-width: 768px) {
-        .p-search__content { padding: 100px 15px 40px; }
+        .p-search__content { margin: 12vh 15px 0; max-width: none; }
         .p-search__close { top: 20px; right: 20px; width: 40px; height: 40px; }
-        .p-search__input { font-size: 16px; padding: 14px 16px 14px 46px; }
+        .p-search__input { font-size: 16px; padding: 14px 60px 14px 46px; }
       }
 
       /* ============================================
@@ -2462,10 +2749,6 @@
         .m-hero.in-post, .m-hero.with-picture.in-post { padding: 100px 0 0 !important; }
         .m-hero.no-picture.in-post { padding: 110px 12px 16px !important; }
 
-        /* Marquee */
-        .p-marquee-strip { height: 42px; }
-        .p-marquee-track span { height: 42px; font-size: 13px; }
-
         /* Mobile topbar */
         .p-header .m-mobile-topbar { padding: 8px 12px; }
         .p-header .m-mobile-topbar .m-site-name { font-size: 14px; }
@@ -2488,8 +2771,8 @@
         .m-icon-button.in-pagination-right { width: 36px !important; height: 36px !important; }
 
         /* Search modal */
-        .p-search__content { padding: 90px 12px 30px; }
-        .p-search__input { font-size: 15px; padding: 12px 14px 12px 42px; }
+        .p-search__content { margin: 10vh 12px 0; }
+        .p-search__input { font-size: 15px; padding: 12px 56px 12px 42px; }
         .p-search__icon { width: 16px; height: 16px; left: 14px; }
 
         /* Share/like buttons */
@@ -2506,10 +2789,8 @@
         .p-post-card__link { min-height: 200px; }
         .m-hero { padding: 90px 8px 30px !important; }
         .m-hero.in-post { padding: 90px 0 0 !important; }
-        .p-marquee-strip { height: 38px; }
-        .p-marquee-track span { height: 38px; font-size: 12px; }
         .l-post-content { font-size: 14px !important; }
-        .p-search__content { padding: 80px 8px 24px; }
+        .p-search__content { margin: 9vh 8px 0; }
       }
 
       /* ============================================
@@ -2560,8 +2841,9 @@
         .m-article-card__author div { background-color: #222 !important; }
 
         /* --- Hero --- */
-        .m-hero { background-color: #000 !important; }
+        .m-hero, .m-hero.with-picture { background-color: #0f0f0f !important; }
         .m-hero-title, .m-hero-title.bigger { color: #fff !important; }
+        .m-hero-description, .m-hero-description.bigger { color: rgba(255,255,255,0.7) !important; }
         .m-hero-description, .m-hero-description.bigger { color: rgba(255,255,255,0.6) !important; }
         .m-hero .m-button.filled { background: #fff !important; color: #000 !important; border: 2px solid #fff !important; }
         .m-hero .m-button.filled::after { background: #F40C3F !important; }
@@ -2697,10 +2979,6 @@
         .m-footer-copyright a { color: rgba(255,255,255,0.3) !important; }
         .m-footer-copyright a:hover { color: #fff !important; }
 
-        /* --- Marquee: only splash of red --- */
-        .p-marquee-strip { background: #F40C3F !important; }
-        .p-marquee-track span { color: #000 !important; }
-
         /* --- Misc --- */
         .p-sidenav { border-color: rgba(255,255,255,0.06) !important; }
         .l-wrapper.in-caption .m-small-text { color: rgba(255,255,255,0.35) !important; }
@@ -2760,22 +3038,67 @@
       </style>
     {{/if}}
 
-    {{!-- This script sets the correct theme mode (light default) --}}
+    {{!-- This script sets the correct theme mode (light default).
+         A ?theme= param from the portfolio site wins and is remembered:
+         portfolio bold/soft map to light, dark maps to dark. --}}
     <script>
-      if (typeof Storage !== 'undefined') {
-        const currentSavedTheme = localStorage.getItem('theme')
+      (function () {
+        var fromParam = null
+        try {
+          var p = new URLSearchParams(location.search)
+          var t = p.get('theme')
+          if (t === 'dark') fromParam = 'dark'
+          else if (t === 'bold' || t === 'soft' || t === 'light') fromParam = 'light'
+        } catch (e) {}
 
-        if (currentSavedTheme && currentSavedTheme === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark')
-        } else {
-          document.documentElement.setAttribute('data-theme', 'light')
+        var theme = fromParam
+        if (!theme && typeof Storage !== 'undefined') {
+          theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
         }
-      }
+        document.documentElement.setAttribute('data-theme', theme || 'light')
+        if (fromParam && typeof Storage !== 'undefined') {
+          localStorage.setItem('theme', fromParam)
+        }
+      })()
     </script>
   </head>
   <body class="{{body_class}}">
     {{!-- Page wipe overlay (matches Version2 PageWipe) --}}
     <div class="p-page-wipe" id="page-wipe"></div>
+
+    {{!-- Entrance reveal when arriving from the portfolio site --}}
+    <script>
+      (function () {
+        var wipe = document.getElementById('page-wipe');
+        if (!wipe) return;
+        var params;
+        try { params = new URLSearchParams(location.search); } catch (e) { return; }
+        if (params.get('from') !== 'portfolio') return;
+
+        // Start fully covered so the black curtain continues from the portfolio
+        wipe.style.transition = 'none';
+        wipe.style.clipPath = 'inset(0 0 0 0)';
+        wipe.style.pointerEvents = 'all';
+
+        // Clean the URL (keeps back-button and shares tidy)
+        params.delete('from');
+        params.delete('theme');
+        var q = params.toString();
+        history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            wipe.style.transition = 'clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1)';
+            wipe.style.clipPath = 'inset(0 0 0 100%)';
+            setTimeout(function () {
+              wipe.style.pointerEvents = 'none';
+              wipe.style.transition = 'none';
+              wipe.style.clipPath = 'inset(0 100% 0 0)';
+            }, 750);
+          }, 150);
+        });
+      })();
+    </script>
 
     {{!-- Custom search modal --}}
     <div class="p-search" id="custom-search">
@@ -2790,6 +3113,7 @@
             <circle cx="11" cy="11" r="5.5"/><line x1="15.5" y1="15.5" x2="20" y2="20"/>
           </svg>
           <input type="text" class="p-search__input" id="custom-search-input" placeholder="Search posts..." autocomplete="off">
+          <span class="p-search__kbd">ESC</span>
         </div>
         <div class="p-search__results" id="custom-search-results"></div>
         <p class="p-search__empty" id="custom-search-empty" style="display:none">No results found.</p>
@@ -2805,14 +3129,6 @@
 
     {{!-- All the main content gets inserted here, index.hbs, post.hbs, etc --}}
     {{{body}}}
-
-    {{!-- Phase 4: Sticky marquee strip (matches Version2) — placed after body, JS moves it after hero --}}
-    <div class="p-marquee-strip" id="marquee-strip" style="display:none">
-      <div class="p-marquee-track">
-        <span>UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;</span>
-        <span>UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;UI / UX Designer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Front-End Developer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Software Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cloud &amp; DevOps Enthusiast&nbsp;&nbsp;&#10022;&nbsp;&nbsp;Cybersecurity Engineer&nbsp;&nbsp;&#10022;&nbsp;&nbsp;</span>
-      </div>
-    </div>
 
     {{!-- Search form --}}
     {{^if @custom.enable_native_search}}
@@ -2839,6 +3155,11 @@
           link.addEventListener('click', function(e) {
             e.preventDefault();
             var href = link.getAttribute('href');
+            // Portfolio button: hand over the current theme + entrance flag
+            if (link.classList.contains('js-portfolio-link')) {
+              var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'bold';
+              href += (href.indexOf('?') > -1 ? '&' : '?') + 'from=blog&theme=' + t;
+            }
             // Wipe IN: left → right
             wipe.style.transition = 'none';
             wipe.style.clipPath = 'inset(0 100% 0 0)';
@@ -3088,20 +3409,11 @@
       })();
     </script>
 
-    {{!-- Phase 5: Hero wipe reveal on load + move marquee after hero (home only) --}}
+    {{!-- Phase 5: Hero wipe reveal on load --}}
     <script>
       (function() {
         var hero = document.querySelector('.m-hero');
         if (!hero) return;
-        // Move marquee after hero only on home page
-        var marquee = document.getElementById('marquee-strip');
-        var isHome = window.location.pathname.replace(/\/+$/, '') === '' || window.location.pathname === '/';
-        if (marquee && isHome && hero.parentNode) {
-          marquee.style.display = '';
-          hero.parentNode.insertBefore(marquee, hero.nextSibling);
-        } else if (marquee) {
-          marquee.style.display = 'none';
-        }
         // Small delay so clip-path transition is visible
         setTimeout(function() {
           hero.classList.add('revealed');
@@ -3126,20 +3438,6 @@
       })();
     </script>
 
-    {{!-- Phase 4: Marquee click-to-pause --}}
-    <script>
-      (function() {
-        var strip = document.getElementById('marquee-strip');
-        if (!strip) return;
-        var track = strip.querySelector('.p-marquee-track');
-        if (!track) return;
-        strip.addEventListener('click', function() {
-          track.style.animationPlayState =
-            track.style.animationPlayState === 'paused' ? 'running' : 'paused';
-        });
-      })();
-    </script>
-
     {{!-- Phase 10: Custom search modal (replaces unstyable sodo-search) --}}
     <script>
       (function() {
@@ -3149,7 +3447,9 @@
         var emptyEl = document.getElementById('custom-search-empty');
         if (!modal || !input) return;
 
-        var openBtn = document.querySelector('.js-open-custom-search');
+        // No desktop search button: Ctrl/Cmd+K opens the palette.
+        // Mobile topbar search buttons (.js-open-search) open it too.
+        var openBtns = document.querySelectorAll('.js-open-custom-search, .js-open-search');
         var closeBtn = document.querySelector('.js-close-custom-search');
         var posts = null;
         var fuse = null;
@@ -3218,7 +3518,7 @@
           emptyEl.style.display = 'none';
         }
 
-        if (openBtn) openBtn.addEventListener('click', open);
+        openBtns.forEach(function(b) { b.addEventListener('click', open); });
         if (closeBtn) closeBtn.addEventListener('click', close);
         modal.addEventListener('click', function(e) { if (e.target === modal) close(); });
         document.addEventListener('keydown', function(e) {
@@ -3230,6 +3530,220 @@
           clearTimeout(debounceTimer);
           debounceTimer = setTimeout(function() { search(input.value); }, 200);
         });
+
+        // Deep link: /#search opens the palette
+        if (window.location.hash === '#search') open();
+      })();
+    </script>
+
+    {{!-- Rolling-letter hero title: hover rolls the word, idle rolls one random letter (ported from the portfolio) --}}
+    <script>
+      (function() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var title = document.querySelector('.m-hero-title');
+        if (!title) return;
+        var text = title.textContent;
+        if (!text || text.length > 60) return;
+        title.textContent = '';
+        var letters = [];
+        text.split('').forEach(function(ch) {
+          var s = document.createElement('span');
+          s.className = 'p-letter';
+          if (ch === ' ') {
+            s.innerHTML = '&nbsp;';
+          } else {
+            var inner = document.createElement('span');
+            inner.className = 'p-letter-inner';
+            inner.textContent = ch;
+            s.appendChild(inner);
+            letters.push(s);
+          }
+          title.appendChild(s);
+        });
+        if (!letters.length) return;
+
+        var EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        var DURATION = 800;
+        function shuffleLetter(letter, forcedDir) {
+          if (letter.dataset.animating === 'true') return;
+          var inner = letter.querySelector('.p-letter-inner');
+          if (!inner) return;
+          letter.dataset.animating = 'true';
+          var dir = forcedDir || (Math.random() > 0.5 ? -1 : 1);
+          var h = letter.offsetHeight;
+          var clone = document.createElement('span');
+          clone.className = 'p-letter-inner';
+          clone.textContent = inner.textContent;
+          clone.style.position = 'absolute';
+          clone.style.left = '0';
+          clone.style.top = '0';
+          clone.style.transform = 'translateY(' + (-dir * h) + 'px)';
+          letter.appendChild(clone);
+          void letter.offsetHeight;
+          var t = 'transform ' + DURATION + 'ms ' + EASE;
+          inner.style.transition = t;
+          clone.style.transition = t;
+          inner.style.transform = 'translateY(' + (dir * h) + 'px)';
+          clone.style.transform = 'translateY(0)';
+          var cleaned = false;
+          function cleanup() {
+            if (cleaned) return;
+            cleaned = true;
+            if (inner.parentNode) inner.remove();
+            clone.style.position = '';
+            clone.style.left = '';
+            clone.style.top = '';
+            clone.style.transition = 'none';
+            clone.style.transform = '';
+            letter.dataset.animating = 'false';
+          }
+          clone.addEventListener('transitionend', cleanup, { once: true });
+          setTimeout(cleanup, DURATION + 200);
+        }
+
+        var cooldown = 0;
+        title.addEventListener('mouseenter', function() {
+          var now = Date.now();
+          if (now < cooldown) return;
+          cooldown = now + 1200;
+          letters.forEach(function(letter, i) {
+            setTimeout(function() { shuffleLetter(letter, -1); }, i * 40);
+          });
+        });
+
+        var visible = true;
+        new IntersectionObserver(function(entries) {
+          visible = entries[0].isIntersecting;
+        }).observe(title);
+        setInterval(function() {
+          if (!visible) return;
+          shuffleLetter(letters[Math.floor(Math.random() * letters.length)]);
+        }, 4000);
+      })();
+    </script>
+
+    {{!-- Custom cursor dot (ported from the portfolio) --}}
+    <script>
+      (function() {
+        if (window.matchMedia('(any-pointer: coarse)').matches || 'ontouchstart' in window) return;
+        var dot = document.createElement('div');
+        dot.className = 'p-cursor-dot';
+        document.body.appendChild(dot);
+        var mx = window.innerWidth / 2, my = window.innerHeight / 2;
+        var x = mx, y = window.innerHeight + 100;
+        var arrived = false, shown = false;
+        window.addEventListener('mousemove', function(e) {
+          mx = e.clientX; my = e.clientY;
+          if (!shown) { shown = true; dot.style.opacity = '1'; }
+        });
+        document.addEventListener('mouseleave', function() { dot.style.opacity = '0'; });
+        document.addEventListener('mouseenter', function() { if (shown) dot.style.opacity = '1'; });
+        (function tick() {
+          var k = arrived ? 0.85 : 0.12;
+          x += (mx - x) * k;
+          y += (my - y) * k;
+          if (!arrived && Math.abs(x - mx) + Math.abs(y - my) < 5) arrived = true;
+          dot.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+          requestAnimationFrame(tick);
+        })();
+      })();
+    </script>
+
+    {{!-- Walking crowd band: Skiper UI canvas crowd, OpenPeeps CC0 art (ported from the portfolio, GSAP-free) --}}
+    <script>
+      (function() {
+        var canvas = document.getElementById('crowd-canvas');
+        if (!canvas) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        var ROWS = 15, COLS = 7, SCALE = 0.35;
+        var stage = { width: 0, height: 0 };
+        var peeps = [];
+        var img = new Image();
+        var running = true, loaded = false, last = 0;
+        function randomRange(min, max) { return min + Math.random() * (max - min); }
+        function easeInQuad(p) { return p * p; }
+        function resetPeep(p) {
+          var dir = Math.random() > 0.5 ? 1 : -1;
+          var offsetY = 30 - 80 * easeInQuad(Math.random());
+          p.anchorY = stage.height - p.height + offsetY;
+          if (dir === 1) { p.startX = -p.width; p.endX = stage.width; }
+          else { p.startX = stage.width + p.width; p.endX = 0; }
+          p.scaleX = dir;
+          p.x = p.startX;
+          p.y = p.anchorY;
+          p.duration = randomRange(16, 40);
+          p.progress = 0;
+          p.bobPhase = Math.random();
+        }
+        // Peeps shrink on short bands so they never fill the full height
+        function effectiveScale() {
+          var rectH = img.naturalHeight / COLS;
+          return Math.min(SCALE, (stage.height * 0.55) / rectH);
+        }
+        function buildPeeps() {
+          var rectW = img.naturalWidth / ROWS;
+          var rectH = img.naturalHeight / COLS;
+          for (var i = 0; i < ROWS * COLS; i++) {
+            peeps.push({
+              sx: (i % ROWS) * rectW,
+              sy: Math.floor(i / ROWS) * rectH,
+              sw: rectW, sh: rectH,
+              width: rectW * SCALE, height: rectH * SCALE,
+              x: 0, y: 0, anchorY: 0, scaleX: 1,
+              startX: 0, endX: 0, duration: 10, progress: 0, bobPhase: 0
+            });
+          }
+        }
+        function initCrowd() {
+          peeps.forEach(function(p) { resetPeep(p); p.progress = Math.random(); });
+        }
+        var bobAmp = Math.max(3, 10 * SCALE);
+        function tick(now) {
+          requestAnimationFrame(tick);
+          if (!running || !loaded) { last = now; return; }
+          var dt = Math.min(0.05, (now - last) / 1000 || 0);
+          last = now;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.save();
+          ctx.scale(devicePixelRatio, devicePixelRatio);
+          peeps.sort(function(a, b) { return a.anchorY - b.anchorY; });
+          for (var i = 0; i < peeps.length; i++) {
+            var p = peeps[i];
+            p.progress += dt / p.duration;
+            if (p.progress >= 1) resetPeep(p);
+            p.x = p.startX + (p.endX - p.startX) * p.progress;
+            var t = (now / 1000 + p.bobPhase) % 0.8;
+            var k = t < 0.4 ? t / 0.4 : (0.8 - t) / 0.4;
+            p.y = p.anchorY - bobAmp * k;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.scale(p.scaleX, 1);
+            ctx.drawImage(img, p.sx, p.sy, p.sw, p.sh, 0, 0, p.width, p.height);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+        function resize() {
+          stage.width = canvas.clientWidth;
+          stage.height = canvas.clientHeight;
+          canvas.width = stage.width * devicePixelRatio;
+          canvas.height = stage.height * devicePixelRatio;
+          if (loaded) {
+            var s = effectiveScale();
+            peeps.forEach(function(p) { p.width = p.sw * s; p.height = p.sh * s; });
+            initCrowd();
+          }
+        }
+        img.onload = function() { loaded = true; buildPeeps(); resize(); };
+        img.src = canvas.getAttribute('data-src');
+        resize();
+        requestAnimationFrame(tick);
+        new IntersectionObserver(function(entries) {
+          running = entries[0].isIntersecting;
+        }).observe(canvas);
+        window.addEventListener('resize', resize);
       })();
     </script>
 
