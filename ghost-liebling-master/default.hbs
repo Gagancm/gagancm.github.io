@@ -469,14 +469,14 @@
         .p-header { padding: 10px 10px 0 10px !important; }
         .p-header__bar { height: 80px; }
         .p-header__btn { width: 40px; }
-        .p-header__btn--theme { left: 53px; }
+        .p-header__btn--theme { left: 50px; }
         .p-header__btn-text, .p-header__btn-text-inv { width: 40px; font-size: 15px; }
         .p-header__theme-icon, .p-header__theme-icon-inv { width: 20px; height: 20px; }
         .p-header__hire { width: 110px; }
         .p-header__hire-label { width: 40px; }
         .p-header__hire-qr { width: 70px; }
         .p-header__nav-link { font-size: 14px; }
-        .p-header__center { left: 93px; right: 123px; height: 44px; }
+        .p-header__center { left: 86px; right: 114px; height: 44px; }
       }
 
       /* Mobile: show topbar, hide bar */
@@ -1077,7 +1077,9 @@
         .p-featured-card__image { height: 180px; }
       }
 
-      /* Floating corner layout (portfolio hero geometry) */
+      /* Floating corner layout (portfolio hero geometry).
+         scale(0.92) matches the portfolio, which builds these at 46x100 /
+         140x100 and then scales them down */
       .p-header__btn--blog,
       .p-header__btn--theme {
         position: absolute;
@@ -1085,9 +1087,13 @@
         height: 100px;
         border: 1px solid var(--nav-border);
         box-sizing: border-box;
+        transform: scale(0.92);
+        transform-origin: top left;
       }
+      /* Offsets compensate for scale(0.92) so scaled boxes stay flush:
+         blog's visual right edge = 13 + 46*0.92 = 55.3 */
       .p-header__btn--blog  { left: 13px; }
-      .p-header__btn--theme { left: 58px; }
+      .p-header__btn--theme { left: 54px; }
       /* PORTFOLIO is 9 letters: smaller than BLOG's 18px so it fits the 100px box */
       .p-header__btn--blog .p-header__btn-text,
       .p-header__btn--blog .p-header__btn-text-inv {
@@ -1103,6 +1109,8 @@
         height: 100px;
         border: 1px solid var(--nav-border);
         box-sizing: border-box;
+        transform: scale(0.92);
+        transform-origin: top right;
       }
 
       /* Nav strip: a bordered bar from the theme button to HIRE ME,
@@ -1110,8 +1118,8 @@
       .p-header__center {
         position: absolute;
         top: 13px;
-        left: 104px;   /* right edge of the theme button (58 + 46) */
-        right: 153px;  /* left edge of HIRE ME (13 + 140) */
+        left: 96px;    /* right edge of the scaled theme button (54 + 46*0.92) */
+        right: 141px;  /* left edge of scaled HIRE ME (13 + 140*0.92) */
         transform: none;
         height: 50px;
         flex: none !important;
