@@ -7,7 +7,6 @@ import Projects from './sections/Projects/Projects'
 import MessagePage from './sections/MessagePage/MessagePage'
 import CrowdCanvas from './components/CrowdCanvas/CrowdCanvas'
 import Achievements from './sections/Achievements/Achievements'
-import Testimonials from './sections/Testimonials/Testimonials'
 import Contact from './sections/Contact/Contact'
 import SideNav from './components/SideNav/SideNav'
 import Cursor from './components/Cursor/Cursor'
@@ -113,16 +112,8 @@ function HomePage({ onBlogClick, onHireMeClick, onThemeClick, marqueeRef, onCate
       <div className="snap-section snap-section--achievements">
         <Achievements />
       </div>
-      <div className="scroll-spacer">
-        <CrowdCanvas />
-        <div className="scroll-spacer__heading">
-          <h2 className="about-header__title">Testimonials</h2>
-          <p className="about-header__subtitle">What People Say</p>
-        </div>
-      </div>
-      <div className="snap-section snap-section--testimonials">
-        <Testimonials />
-      </div>
+      {/* Testimonials hidden until real recommendations replace the
+          placeholder data in src/data/testimonials.js */}
       <div className="scroll-spacer">
         <CrowdCanvas />
         <div className="scroll-spacer__heading">

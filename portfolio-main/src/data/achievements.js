@@ -26,8 +26,8 @@ const ACHIEVEMENTS = [
     links: [
       { label: 'View on GitHub', href: 'https://github.com/Gagancm/Responza' },
     ],
-    image: null,
-    imageAlt: 'Responza team at the BU Questrom Generative AI Hackathon',
+    image: '/achievements/responza.jpg',
+    imageAlt: 'Responza team at the BU Questrom Generative AI Hackathon winners screen',
     stats: [
       { value: '4', label: 'Languages Detected' },
       { value: '911', label: 'Auto-Escalation' },
@@ -54,8 +54,8 @@ const ACHIEVEMENTS = [
     links: [
       { label: 'Watch Demo', href: 'https://lnkd.in/eBu_2RZv' },
     ],
-    image: null,
-    imageAlt: 'RoboSight team at the Hack-Nation Global AI Hackathon',
+    image: '/achievements/robosight.jpg',
+    imageAlt: 'RoboSight winning the Creativity Award at the Hack-Nation Global AI Hackathon',
     stats: [
       { value: '12h', label: 'Build Time' },
       { value: '1,500+', label: 'Participants' },

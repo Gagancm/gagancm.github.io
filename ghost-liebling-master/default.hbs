@@ -469,12 +469,14 @@
         .p-header { padding: 10px 10px 0 10px !important; }
         .p-header__bar { height: 80px; }
         .p-header__btn { width: 40px; }
+        .p-header__btn--theme { left: 53px; }
         .p-header__btn-text, .p-header__btn-text-inv { width: 40px; font-size: 15px; }
         .p-header__theme-icon, .p-header__theme-icon-inv { width: 20px; height: 20px; }
         .p-header__hire { width: 110px; }
         .p-header__hire-label { width: 40px; }
         .p-header__hire-qr { width: 70px; }
         .p-header__nav-link { font-size: 14px; }
+        .p-header__center { left: 93px; right: 123px; height: 44px; }
       }
 
       /* Mobile: show topbar, hide bar */
@@ -1103,21 +1105,28 @@
         box-sizing: border-box;
       }
 
-      /* Nav links float top-center with no strip behind them */
+      /* Nav strip: a bordered bar from the theme button to HIRE ME,
+         so nav links sit on a solid surface on every page */
       .p-header__center {
         position: absolute;
-        top: 38px;
-        left: 50%;
-        transform: translateX(-50%);
+        top: 13px;
+        left: 104px;   /* right edge of the theme button (58 + 46) */
+        right: 153px;  /* left edge of HIRE ME (13 + 140) */
+        transform: none;
+        height: 50px;
         flex: none !important;
-        background: transparent !important;
-        overflow: visible !important;
-        height: auto !important;
+        background: var(--nav-bg) !important;
+        border: 1px solid var(--nav-border);
+        box-sizing: border-box;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center;
+        overflow: hidden !important;
         width: auto !important;
       }
       .p-header__nav {
-        padding: 0 !important;
-        height: auto !important;
+        padding: 0 24px !important;
+        height: 100% !important;
       }
 
       /* Home hero = portfolio hero: renaissance clouds bg + floating hands.
@@ -1125,11 +1134,16 @@
       .home-template .m-hero {
         background: url({{asset "images/background.webp"}}) center / cover no-repeat !important;
       }
-      /* .bigger variants included so these outrank the dark-theme overrides */
+      /* .bigger variants included so these outrank the dark-theme overrides.
+         Description is solid black + medium weight: 75% black got lost
+         against the busy clouds/hands art */
       .home-template .m-hero .m-hero-title,
       .home-template .m-hero .m-hero-title.bigger { color: #000 !important; }
       .home-template .m-hero .m-hero-description,
-      .home-template .m-hero .m-hero-description.bigger { color: rgba(0,0,0,0.75) !important; }
+      .home-template .m-hero .m-hero-description.bigger {
+        color: #000 !important;
+        font-weight: 500 !important;
+      }
       .p-hero-hands {
         position: absolute;
         left: 50%;
@@ -1245,6 +1259,10 @@
       }
       .m-hero.with-picture {
         background-color: #000 !important; /* behind the 70%-opacity cover */
+        min-height: 62vh !important; /* taller cover band so the image reads */
+      }
+      .home-template .m-hero.with-picture {
+        min-height: 34vh !important; /* home keeps the compact clouds hero */
       }
       /* White text over cover images (tag/page heroes hold their title) */
       .m-hero.with-picture .m-hero-title,
@@ -2070,6 +2088,12 @@
         line-height: 1.6;
         overflow-x: auto;
         margin: 2em 0;
+      }
+      /* Liebling gives the inner code element its own theme-colored
+         background, which painted red over the dark pre panel */
+      .l-post-content pre code {
+        background: transparent !important;
+        color: inherit !important;
       }
       .l-post-content code {
         font-family: 'Courier New', Courier, monospace;
